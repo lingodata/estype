@@ -1,6 +1,6 @@
 {
   "name": "@estype/core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "ESType reference implementation: estype keyword validation, schema compilation, vocabulary meta-schema and definitions document",
   "keywords": [
     "estype",

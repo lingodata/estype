@@ -1,6 +1,6 @@
 {
   "name": "@estype/ajv",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "ESType reference implementation: Ajv plugin (vocabulary, compilation before ajv.compile, definitions document, conversion)",
   "keywords": [
     "estype",
