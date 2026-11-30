@@ -12,7 +12,9 @@
     "test:bun": "bun test --conditions=@estype/source packages",
     "test:node": "node --conditions=@estype/source --test 'packages/*/test/**/*.test.ts'",
     "conformance": "bun --conditions=@estype/source scripts/conformance.ts",
-    "conformance:node": "node --conditions=@estype/source scripts/conformance.ts"
+    "conformance:node": "node --conditions=@estype/source scripts/conformance.ts",
+    "link-local": "sh scripts/link-local.sh",
+    "verify": "bun scripts/release.ts verify"
   },
   "devDependencies": {
     "@ecson/bson": "^0.1.0",
@@ -28,5 +30,13 @@
   },
   "volta": {
     "node": "24.19.0"
+  },
+  "release": {
+    "verify": [
+      "build",
+      "typecheck",
+      "test",
+      "conformance"
+    ]
   }
 }
