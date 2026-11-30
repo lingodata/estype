@@ -1,40 +1,40 @@
-# 2026-11-13: implementação de referência do ESType
+# 2026-11-13: ESType reference implementation
 
-Sessão do agente construtor, a pedido do coordenador ("Backlog das specs Lingo Data"). Branch `feat/reference-impl`, worktree `~/repos/lingodata/.worktrees/estype-impl`, não integrado. Spec: `spec/` 0.1.0 (não alterada).
+Builder agent session, requested by the coordinator ("LingoData specs backlog"). Branch `feat/reference-impl`, worktree `~/repos/lingodata/.worktrees/estype-impl`, not merged. Spec: `spec/` 0.1.0 (not changed).
 
-## O que foi feito
+## What was done
 
-- Monorepo Bun com três pacotes MIT (`packages/`), TypeScript 7, Node 24.19.0 (Volta) e Bun 1.2.19:
-  - `@estype/core` (Compiler): `checkEstype`, `checkSchema`, `compile`, `ecsonBranch`, `isCompiledEstype`, meta-schema do vocabulário e do dialeto, documento de definições, índice e resolução de `$ref`, `conformance`.
-  - `@estype/convert` (Converter com o core): `convert`, `createConverter`, `convertValue`, com o `@ecson/core` da cópia congelada (`file:`).
-  - `@estype/ajv`: plugin (`estype(ajv)`) e `validateAndConvert`.
-- Conformidade: 10 arquivos de vetores, 530 casos (514 passam, 16 pulados por precisarem dos conjuntos BSON, References e Error), 15/15 regras testáveis cobertas, 2 não testáveis (`SPEC_SEMVER`, `CONFORMANCE_DECLARE`). Executor em `scripts/conformance.ts`, adaptado do ECSON, com a extensão `error.path`.
-- Testes unitários: 82, em Bun e Node 24.
-- Documentos: `docs/plans/2026-11-13-reference-implementation.md`, `docs/decisions.md`, `docs/spec-issues.md` (14 itens), READMEs dos pacotes com exemplos conferidos por execução.
+- Bun monorepo with three MIT packages (`packages/`), TypeScript 7, Node 24.19.0 (Volta) and Bun 1.2.19:
+  - `@estype/core` (Compiler): `checkEstype`, `checkSchema`, `compile`, `ecsonBranch`, `isCompiledEstype`, vocabulary and dialect meta-schema, definitions document, index and `$ref` resolution, `conformance`.
+  - `@estype/convert` (Converter with the core): `convert`, `createConverter`, `convertValue`, with `@ecson/core` from the frozen copy (`file:`).
+  - `@estype/ajv`: plugin (`estype(ajv)`) and `validateAndConvert`.
+- Conformance: 10 vector files, 530 cases (514 pass, 16 skipped because they need the BSON, References and Error sets), 15/15 testable rules covered, 2 not testable (`SPEC_SEMVER`, `CONFORMANCE_DECLARE`). Runner in `scripts/conformance.ts`, adapted from ECSON, with the `error.path` extension.
+- Unit tests: 82, on Bun and Node 24.
+- Documents: `docs/plans/2026-11-13-reference-implementation.md`, `docs/decisions.md`, `docs/spec-issues.md` (14 items), package READMEs with examples checked by running them.
 
-## Decisões principais
+## Main decisions
 
-- Três pacotes, para o core ficar sem dependências e a conversão poder ser reaproveitada pela leitura com schema do ECSON sem o Ajv.
-- Plugin do Ajv intercepta `ajv._addSchema` (todo schema passa por ali) e compila antes; registra `date-time` e `date` como anotação para o modo estrito.
-- Conversão por percurso próprio do schema, lendo o valor original e escrevendo numa cópia, em vez de palavra modificadora do Ajv (que converteria dentro de ramos de `oneOf`/`anyOf` avaliados depois). Forma plain mapeada para a forma serializada da tag e decodificada pelo ECSON, que valida.
-- `$schema` e `$vocabulary` ficam fora do `oneOf`; `null` nunca é convertido.
+- Three packages, so the core has no dependencies and the conversion can be reused by ECSON's read with schema without Ajv.
+- The Ajv plugin intercepts `ajv._addSchema` (every schema goes through it) and compiles first; it registers `date-time` and `date` as annotation for strict mode.
+- Conversion by its own walk of the schema, reading the original value and writing to a copy, instead of an Ajv modifying keyword (which would convert inside `oneOf`/`anyOf` branches evaluated later). The plain form is mapped to the tag's serialized form and decoded by ECSON, which validates.
+- `$schema` and `$vocabulary` stay outside the `oneOf`; `null` is never converted.
 
-## Aprendizados
+## Learnings
 
-- No Ajv 8, palavra macro soma ao schema e não substitui; não há gancho de transformação de schema; `getSchema("<id>#<ponteiro>")` compila subschemas com a base certa, inclusive para chaves URN (`urn:estype:anon:N`).
-- O Ajv é CommonJS: com `moduleResolution: nodenext`, use os exports nomeados (`import { Ajv2020 } from 'ajv/dist/2020.js'`) e, para o tipo da classe base, `import type * as M from 'ajv/dist/core.js'; type AjvCore = M.default`.
-- `bun run` pode escolher outro `node` do PATH (aqui 23.6.1); `npm run` respeita o Volta.
-- Node 24 em modo de remoção de tipos não aceita parameter properties; `erasableSyntaxOnly` pega isso no typecheck.
+- In Ajv 8, a macro keyword adds to the schema and does not replace it; there is no schema transformation hook; `getSchema("<id>#<pointer>")` compiles subschemas with the right base, including for URN keys (`urn:estype:anon:N`).
+- Ajv is CommonJS: with `moduleResolution: nodenext`, use the named exports (`import { Ajv2020 } from 'ajv/dist/2020.js'`) and, for the base class type, `import type * as M from 'ajv/dist/core.js'; type AjvCore = M.default`.
+- `bun run` may pick another `node` from the PATH (here 23.6.1); `npm run` respects Volta.
+- Node 24 in type-stripping mode does not accept parameter properties; `erasableSyntaxOnly` catches this in the typecheck.
 
-## Gaps e pendências
+## Gaps and open items
 
-- Problemas da spec com efeito prático (itens 13 e 14 de `spec-issues.md`): o ramo plain padrão de `rel` e declarados sem `type` aceitam objetos, e a forma ECSON casa com os dois ramos do `oneOf`, sendo rejeitada. A implementação segue a spec; os READMEs orientam a declarar `type`.
-- Conversão de `binary`, `oid`, `numberDecimal`, `timestamp`, `rel`, `error` e tipos de aplicação só com codec que os conheça; `@ecson/bson` e `@ecson/references` da cópia congelada não instalam fora do monorepo do ECSON (`workspace:*`), e a cópia não tem o conjunto `$error`. Vetores desses tipos ficam pulados.
-- Leitura com schema dentro do ECSON (`CONVERT_ECSON_WITH_SCHEMA` no próprio ECSON): fica para outro agente; caminho sugerido no README do `@estype/convert`.
-- Aproximações do percurso de conversão: `$dynamicRef` estático, `unevaluated*` aproximado, condicionais sem validador por checagem aproximada.
+- Spec problems with practical effect (items 13 and 14 of `spec-issues.md`): the default plain branch of `rel` and declarations without `type` accept objects, and the ECSON form matches both branches of the `oneOf`, so it is rejected. The implementation follows the spec; the READMEs advise declaring `type`.
+- Conversion of `binary`, `oid`, `numberDecimal`, `timestamp`, `rel`, `error` and application types only with a codec that knows them; `@ecson/bson` and `@ecson/references` from the frozen copy do not install outside the ECSON monorepo (`workspace:*`), and the copy does not have the `$error` set. Vectors for these types stay skipped.
+- Read with schema inside ECSON (`CONVERT_ECSON_WITH_SCHEMA` in ECSON itself): left for another agent; suggested path in the `@estype/convert` README.
+- Approximations in the conversion walk: static `$dynamicRef`, approximate `unevaluated*`, conditionals without a validator use an approximate check.
 
-## Próximos passos sugeridos
+## Suggested next steps
 
-1. Decidir as propostas dos itens 13 e 14 (por exemplo, trocar `oneOf` por `anyOf` na compilação) e os itens 1 e 2 (palavras de fora, URIs dos meta-schemas).
-2. Quando `@ecson/bson`, `@ecson/references` e o conjunto `$error` forem consumíveis fora do monorepo do ECSON, carregá-los no executor para rodar os vetores de extensão.
-3. Integrar o branch e publicar os pacotes quando o escopo `@estype` existir no npm.
+1. Decide the proposals for items 13 and 14 (for example, replace `oneOf` with `anyOf` in the compilation) and items 1 and 2 (outside keywords, meta-schema URIs).
+2. When `@ecson/bson`, `@ecson/references` and the `$error` set can be consumed outside the ECSON monorepo, load them in the runner to run the extension vectors.
+3. Merge the branch and publish the packages when the `@estype` scope exists on npm.
