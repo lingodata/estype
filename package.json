@@ -15,10 +15,10 @@
     "conformance:node": "node --conditions=@estype/source scripts/conformance.ts"
   },
   "devDependencies": {
-    "@ecson/bson": "file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/bson",
-    "@ecson/core": "file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/core",
-    "@ecson/error": "file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/error",
-    "@ecson/references": "file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/references",
+    "@ecson/bson": "^0.1.0",
+    "@ecson/core": "^0.1.0",
+    "@ecson/error": "^0.1.0",
+    "@ecson/references": "^0.1.0",
     "@types/node": "24",
     "ajv": "^8.20.0",
     "typescript": "7"
@@ -28,8 +28,5 @@
   },
   "volta": {
     "node": "24.19.0"
-  },
-  "overrides": {
-    "@ecson/core": "file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/core"
   }
 }

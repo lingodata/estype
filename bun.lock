@@ -4,10 +4,6 @@
     "": {
       "name": "estype-monorepo",
       "devDependencies": {
-        "@ecson/bson": "file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/bson",
-        "@ecson/core": "file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/core",
-        "@ecson/error": "file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/error",
-        "@ecson/references": "file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/references",
         "@types/node": "24",
         "ajv": "^8.20.0",
         "typescript": "7",
@@ -15,10 +11,10 @@
     },
     "packages/ajv": {
       "name": "@estype/ajv",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
-        "@estype/convert": "workspace:*",
-        "@estype/core": "workspace:*",
+        "@estype/convert": "workspace:^",
+        "@estype/core": "workspace:^",
       },
       "devDependencies": {
         "ajv": "^8.20.0",
@@ -29,31 +25,17 @@
     },
     "packages/convert": {
       "name": "@estype/convert",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
-        "@estype/core": "workspace:*",
-      },
-      "peerDependencies": {
-        "@ecson/core": "0.0.0",
+        "@estype/core": "workspace:^",
       },
     },
     "packages/core": {
       "name": "@estype/core",
-      "version": "0.0.0",
+      "version": "0.1.0",
     },
   },
-  "overrides": {
-    "@ecson/core": "file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/core",
-  },
   "packages": {
-    "@ecson/bson": ["@ecson/bson@file:../ecson-core-c94d306/packages/bson", { "dependencies": { "@ecson/core": "workspace:*" } }],
-
-    "@ecson/core": ["@ecson/core@file:../ecson-core-c94d306/packages/core", {}],
-
-    "@ecson/error": ["@ecson/error@file:../ecson-core-c94d306/packages/error", { "dependencies": { "@ecson/core": "workspace:*" } }],
-
-    "@ecson/references": ["@ecson/references@file:../ecson-core-c94d306/packages/references", { "dependencies": { "@ecson/core": "workspace:*" } }],
-
     "@estype/ajv": ["@estype/ajv@workspace:packages/ajv"],
 
     "@estype/convert": ["@estype/convert@workspace:packages/convert"],
@@ -115,13 +97,5 @@
     "typescript": ["typescript@7.0.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.0.2", "@typescript/typescript-darwin-arm64": "7.0.2", "@typescript/typescript-darwin-x64": "7.0.2", "@typescript/typescript-freebsd-arm64": "7.0.2", "@typescript/typescript-freebsd-x64": "7.0.2", "@typescript/typescript-linux-arm": "7.0.2", "@typescript/typescript-linux-arm64": "7.0.2", "@typescript/typescript-linux-loong64": "7.0.2", "@typescript/typescript-linux-mips64el": "7.0.2", "@typescript/typescript-linux-ppc64": "7.0.2", "@typescript/typescript-linux-riscv64": "7.0.2", "@typescript/typescript-linux-s390x": "7.0.2", "@typescript/typescript-linux-x64": "7.0.2", "@typescript/typescript-netbsd-arm64": "7.0.2", "@typescript/typescript-netbsd-x64": "7.0.2", "@typescript/typescript-openbsd-arm64": "7.0.2", "@typescript/typescript-openbsd-x64": "7.0.2", "@typescript/typescript-sunos-x64": "7.0.2", "@typescript/typescript-win32-arm64": "7.0.2", "@typescript/typescript-win32-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA=="],
 
     "undici-types": ["undici-types@7.24.6", "", {}, "sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg=="],
-
-    "@ecson/bson/@ecson/core": ["@ecson/core@file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/core", {}],
-
-    "@ecson/error/@ecson/core": ["@ecson/core@file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/core", {}],
-
-    "@ecson/references/@ecson/core": ["@ecson/core@file:/Users/ggondim/repos/lingodata/.worktrees/ecson-core-c94d306/packages/core", {}],
-
-    "@estype/convert/@ecson/core": ["@ecson/core@file:../ecson-core-c94d306/packages/core", {}],
   }
 }

@@ -1,8 +1,25 @@
 {
   "name": "@estype/convert",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "ESType reference implementation: conversion of estype fields to native values (ECSON and plain JSON forms)",
+  "keywords": [
+    "estype",
+    "json-schema",
+    "conversion",
+    "ecson",
+    "lingodata"
+  ],
+  "homepage": "https://lingodata.3gr.am/estype/",
+  "bugs": {
+    "url": "https://github.com/lingodata/estype/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lingodata/estype.git",
+    "directory": "packages/convert"
+  },
   "license": "Apache-2.0",
+  "author": "Gustavo Gondim",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -13,15 +30,26 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["dist", "src", "README.md", "LICENSE"],
-  "dependencies": {
-    "@estype/core": "workspace:*"
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24"
   },
-  "peerDependencies": {
-    "@ecson/core": "0.0.0"
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@estype/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "@ecson/core": "^0.1.0"
   }
 }
