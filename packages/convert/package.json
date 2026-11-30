@@ -1,6 +1,6 @@
 {
   "name": "@estype/convert",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ESType reference implementation: conversion of estype fields to native values (ECSON and plain JSON forms)",
   "keywords": [
     "estype",
