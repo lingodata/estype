@@ -2,7 +2,15 @@
 
 Conversão de campos com `estype` para valores nativos (ESType 0.1.0, seção 4), a partir da forma ECSON e da forma em JSON puro, com o [`@ecson/core`](https://github.com/lingodata/ecson). Com o `@estype/core`, atinge o nível **Converter**.
 
-TypeScript independente de runtime, testado em Node 24 e Bun. Ainda não publicado no npm.
+TypeScript independente de runtime, testado em Node 24 e Bun. Somente ESM, Node >= 24.
+
+## Instalação
+
+```sh
+npm install @estype/convert @ecson/core
+```
+
+O `@ecson/core` é dependência peer: instale-o também, para o conversor e a sua aplicação usarem a mesma cópia. O `@estype/core` vem junto.
 
 ## Conformidade
 

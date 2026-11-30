@@ -2,7 +2,15 @@
 
 Plugin do [Ajv](https://ajv.js.org/) 8 para o ESType 0.1.0: registra o vocabulário `estype`, compila cada schema antes do `ajv.compile`, carrega o documento de definições e valida com conversão para valores nativos.
 
-TypeScript independente de runtime, testado em Node 24 e Bun com Ajv 8.20. Ainda não publicado no npm.
+TypeScript independente de runtime, testado em Node 24 e Bun com Ajv 8.20. Somente ESM, Node >= 24.
+
+## Instalação
+
+```sh
+npm install @estype/ajv ajv @ecson/core
+```
+
+O `ajv` (`^8.17.0`) é dependência peer, e o `@ecson/core` também, por causa do `@estype/convert`. O `@estype/core` e o `@estype/convert` vêm junto.
 
 ## Uso
 

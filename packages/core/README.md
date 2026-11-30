@@ -2,7 +2,7 @@
 
 Implementação de referência do [ESType](../../spec/) 0.1.0 (tipos de ECMAScript para JSON Schema), nível **Compiler**: validação dos valores de `estype`, compilação de schemas (seção 2), meta-schema do vocabulário e documento de definições (seção 3).
 
-TypeScript independente de runtime (só APIs padrão), testado em Node 24 e Bun. Sem dependências. Ainda não publicado no npm.
+TypeScript independente de runtime (só APIs padrão), testado em Node 24 e Bun. Sem dependências. Somente ESM, Node >= 24.
 
 ## Conformidade
 
@@ -15,14 +15,14 @@ conformance.applicationTypes; // true: tipos com namespace, como 'acme.money'
 
 Com `@estype/convert`, o nível passa a **Converter** (veja o README daquele pacote).
 
-## Instalação (local, até a publicação)
+## Instalação
 
 ```sh
-bun install
-cd packages/core && bun run build   # gera dist/ (JS, .d.ts, source maps)
+npm install @estype/core
+# ou: bun add @estype/core
 ```
 
-No projeto consumidor, dependa da pasta: `{ "dependencies": { "@estype/core": "file:../estype/packages/core" } }`. Ferramentas que entendem a condição `@estype/source` (por exemplo `bun --conditions=@estype/source`, `node --conditions=@estype/source` ou `customConditions` no `tsconfig.json`) leem o TypeScript direto, sem build.
+O pacote npm contém só `dist/` (JS e `.d.ts`), este README e a licença. Para desenvolver neste repositório, ferramentas que entendem a condição `@estype/source` (por exemplo `bun --conditions=@estype/source`, `node --conditions=@estype/source` ou `customConditions` no `tsconfig.json`) leem o TypeScript direto, sem build. A condição aponta para `src/`, que não é publicado, então só funciona dentro do monorepo.
 
 ## API
 
