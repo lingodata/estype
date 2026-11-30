@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "spec": "estype",
+  "specVersion": "0.1.0",
+  "title": "Conversion of the ECSON References type rel (section 4)",
+  "typeSets": ["references"],
+  "cases": [
+    {"name":"rel: plain string","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"rel"}}},"value":{"v":"https://example.com/users/1"}},"expect":{"type":"object","value":{"v":{"type":"rel","value":"https://example.com/users/1"}}}},
+    {"name":"rel: plain object","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"rel"}}},"value":{"v":{"collection":"users","id":1}}},"expect":{"type":"object","value":{"v":{"type":"rel","value":{"collection":"users","id":1}}}}},
+    {"name":"rel: plain array","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"rel"}}},"value":{"v":["https://example.com/a",{"collection":"products","id":"p1"}]}},"expect":{"type":"object","value":{"v":{"type":"rel","value":["https://example.com/a",{"collection":"products","id":"p1"}]}}}},
+    {"name":"rel: ECSON form","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"convert","input":{"schema":{"properties":{"v":{"estype":"rel"}}},"value":{"v":{"$rel":"https://example.com/users/1"}}},"expect":{"type":"object","value":{"v":{"type":"rel","value":"https://example.com/users/1"}}}},
+    {"name":"rel: plain Link header string","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"rel"}}},"value":{"v":"<https://example.com/u/42>; rel=\"author\""}},"expect":{"type":"object","value":{"v":{"type":"rel","value":"<https://example.com/u/42>; rel=\"author\""}}}},
+    {"name":"rel: plain link object","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"rel"}}},"value":{"v":{"href":"https://example.com/u/42","rel":"author"}}},"expect":{"type":"object","value":{"v":{"type":"rel","value":{"href":"https://example.com/u/42","rel":"author"}}}}},
+    {"name":"rel: plain URI with a fragment","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"rel"}}},"value":{"v":"https://example.com/doc#part-2"}},"expect":{"type":"object","value":{"v":{"type":"rel","value":"https://example.com/doc#part-2"}}}},
+    {"name":"rel: plain string that is not a URI","rule":["CONVERT_FAIL","CONVERT_PATH_POINTER","CONVERT_PLAIN_READ"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"rel"}}},"value":{"v":"users/1"}},"error":{"rule":"CONVERT_FAIL","category":"malformed","path":["v"],"pointer":"/v"}},
+    {"name":"rel: plain object with href and collection","rule":["CONVERT_FAIL","CONVERT_PATH_POINTER","CONVERT_PLAIN_READ"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"rel"}}},"value":{"v":{"href":"https://example.com/a","collection":"users","id":1}}},"error":{"rule":"CONVERT_FAIL","category":"malformed","path":["v"],"pointer":"/v"}}
+  ]
+}

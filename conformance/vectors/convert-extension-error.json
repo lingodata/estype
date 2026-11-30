@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "spec": "estype",
+  "specVersion": "0.1.0",
+  "title": "Conversion of the error type (section 4)",
+  "typeSets": ["error"],
+  "cases": [
+    {"name":"error: plain form","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"error"}}},"value":{"v":{"name":"TypeError","message":"bad"}}},"expect":{"type":"object","value":{"v":{"type":"error","name":"TypeError","message":"bad"}}}},
+    {"name":"error: ECSON form","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"convert","input":{"schema":{"properties":{"v":{"estype":"error"}}},"value":{"v":{"$error":{"name":"TypeError","message":"bad"}}}},"expect":{"type":"object","value":{"v":{"type":"error","name":"TypeError","message":"bad"}}}},
+    {"name":"error: plain form without message","rule":["CONVERT_FAIL","CONVERT_PATH_POINTER","CONVERT_PLAIN_READ"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"error"}}},"value":{"v":{"name":"TypeError"}}},"error":{"rule":"CONVERT_FAIL","category":"malformed","path":["v"],"pointer":"/v"}},
+    {"name":"error: plain form of an application error name","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"error"}}},"value":{"v":{"name":"ValidationError","message":"bad"}}},"expect":{"type":"object","value":{"v":{"type":"error","name":"ValidationError","message":"bad"}}}},
+    {"name":"error: ECSON form with a cause","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"convert","input":{"schema":{"properties":{"v":{"estype":"error"}}},"value":{"v":{"$error":{"name":"Error","message":"outer","cause":{"$error":{"name":"RangeError","message":"inner"}}}}}},"expect":{"type":"object","value":{"v":{"type":"error","name":"Error","message":"outer","cause":{"type":"error","name":"RangeError","message":"inner"}}}}},
+    {"name":"error: plain form, members with $ are escaped","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"error"}}},"value":{"v":{"name":"Error","message":"m","cause":{"$date":"x"}}}},"expect":{"type":"object","value":{"v":{"type":"error","name":"Error","message":"m","cause":{"type":"object","value":{"$date":"x"}}}}}}
+  ]
+}

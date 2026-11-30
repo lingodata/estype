@@ -1,0 +1,27 @@
+{
+  "name": "@estype/convert",
+  "version": "0.0.0",
+  "description": "ESType reference implementation: conversion of estype fields to native values (ECSON and plain JSON forms)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "@estype/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "src", "README.md", "LICENSE"],
+  "dependencies": {
+    "@estype/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@ecson/core": "0.0.0"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

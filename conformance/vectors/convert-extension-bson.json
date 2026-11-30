@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "spec": "estype",
+  "specVersion": "0.1.0",
+  "title": "Conversion of ECSON BSON types (section 4)",
+  "typeSets": ["bson"],
+  "cases": [
+    {"name":"oid: plain form","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"oid"}}},"value":{"v":"507f1f77bcf86cd799439011"}},"expect":{"type":"object","value":{"v":{"type":"bson.objectId","hex":"507f1f77bcf86cd799439011"}}}},
+    {"name":"oid: ECSON form","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"convert","input":{"schema":{"properties":{"v":{"estype":"oid"}}},"value":{"v":{"$oid":"507f1f77bcf86cd799439011"}}},"expect":{"type":"object","value":{"v":{"type":"bson.objectId","hex":"507f1f77bcf86cd799439011"}}}},
+    {"name":"numberDecimal: plain form","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"numberDecimal"}}},"value":{"v":"1.5"}},"expect":{"type":"object","value":{"v":{"type":"bson.decimal128","value":"1.5"}}}},
+    {"name":"numberDecimal: ECSON form","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"convert","input":{"schema":{"properties":{"v":{"estype":"numberDecimal"}}},"value":{"v":{"$numberDecimal":"1.5"}}},"expect":{"type":"object","value":{"v":{"type":"bson.decimal128","value":"1.5"}}}},
+    {"name":"timestamp: plain form","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"timestamp"}}},"value":{"v":{"t":1,"i":2}}},"expect":{"type":"object","value":{"v":{"type":"bson.timestamp","t":1,"i":2}}}},
+    {"name":"timestamp: ECSON form","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"convert","input":{"schema":{"properties":{"v":{"estype":"timestamp"}}},"value":{"v":{"$timestamp":{"t":1,"i":2}}}},"expect":{"type":"object","value":{"v":{"type":"bson.timestamp","t":1,"i":2}}}},
+    {"name":"binary: plain form (Base64 string, subtype 0)","rule":["CONVERT_PLAIN_LOSS","CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"binary"}}},"value":{"v":"AQID"}},"expect":{"type":"object","value":{"v":{"type":"bson.binary","base64":"AQID","subType":0}}}},
+    {"name":"binary: ECSON form","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"convert","input":{"schema":{"properties":{"v":{"estype":"binary"}}},"value":{"v":{"$binary":{"base64":"AQID","subType":"00"}}}},"expect":{"type":"object","value":{"v":{"type":"bson.binary","base64":"AQID","subType":0}}}},
+    {"name":"oid: invalid value","rule":["CONVERT_FAIL","CONVERT_PATH_POINTER","CONVERT_PLAIN_READ"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"oid"}}},"value":{"v":"xyz"}},"error":{"rule":"CONVERT_FAIL","category":"malformed","path":["v"],"pointer":"/v"}},
+    {"name":"binary: ECSON form with a user subtype","rule":"CONVERT_ECSON_WITH_SCHEMA","op":"convert","input":{"schema":{"properties":{"v":{"estype":"binary"}}},"value":{"v":{"$binary":{"base64":"AQID","subType":"80"}}}},"expect":{"type":"object","value":{"v":{"type":"bson.binary","base64":"AQID","subType":128}}}},
+    {"name":"binary: ECSON form with a numeric subType","rule":["CONVERT_MALFORMED_ECSON","CONVERT_MALFORMED_DETAIL"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"binary"}}},"value":{"v":{"$binary":{"base64":"AQID","subType":0}}}},"error":{"rule":"TYPEDEF_VALIDATE","category":"malformed","path":["v"],"formPath":["$binary"]}},
+    {"name":"oid: inside a set (nested schema)","rule":["CONVERT_PLAIN_READ","CONVERT_PLAIN_SHOULD"],"op":"convert","input":{"schema":{"estype":"set","items":{"estype":"oid"}},"value":["507f1f77bcf86cd799439011"]},"expect":{"type":"set","values":[{"type":"bson.objectId","hex":"507f1f77bcf86cd799439011"}]}},
+    {"name":"timestamp: plain form with a negative t","rule":["CONVERT_FAIL","CONVERT_PATH_POINTER","CONVERT_PLAIN_READ"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"timestamp"}}},"value":{"v":{"t":-1,"i":0}}},"error":{"rule":"CONVERT_FAIL","category":"malformed","path":["v"],"pointer":"/v"}},
+    {"name":"binary: serialized form, base64 and subType","rule":["CONVERT_ACCEPTED_FORMS","CONVERT_PLAIN_READ"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"binary"}}},"value":{"v":{"base64":"AQID","subType":"80"}}},"expect":{"type":"object","value":{"v":{"type":"bson.binary","base64":"AQID","subType":128}}}},
+    {"name":"binary: plain JSON form uses the subtype 00","rule":["CONVERT_PLAIN_LOSS","CONVERT_PLAIN_READ","CONVERT_ACCEPTED_FORMS"],"op":"convert","input":{"schema":{"properties":{"v":{"estype":"binary"}}},"value":{"v":"AQID"}},"expect":{"type":"object","value":{"v":{"type":"bson.binary","base64":"AQID","subType":0}}},"note":"Forms with loss (section 4)."},
+    {"name":"oid: items of the ECSON form of a set","rule":"CONVERT_NESTED","op":"convert","input":{"schema":{"estype":"set","items":{"estype":"oid"}},"value":{"$set":["507f1f77bcf86cd799439011"]}},"expect":{"type":"set","values":[{"type":"bson.objectId","hex":"507f1f77bcf86cd799439011"}]}}
+  ]
+}

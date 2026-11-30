@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "spec": "estype",
+  "specVersion": "0.1.0",
+  "title": "Vocabulary and meta-schema (section 1)",
+  "cases": [
+    {"name":"vocabulary, meta-schema and dialect URIs, and definitions id","rule":["ESTYPE_VOCABULARY_URI","ESTYPE_META_SCHEMA_URI","ESTYPE_DIALECT_URI","ESTYPE_DIALECT_VOCABULARY","DEFS_DOCUMENT"],"op":"vocabulary","input":null,"expect":{"vocabulary":"https://lingodata.dev/estype/vocab/0.1","metaSchema":"https://lingodata.dev/estype/meta/0.1","dialect":"https://lingodata.dev/estype/schema/0.1","definitions":"https://lingodata.dev/estype/defs/0.1","dialectVocabulary":false},"note":"metaSchema and dialect are the $id of the vocabulary meta-schema and of the dialect meta-schema; dialectVocabulary is the value of the vocabulary URI in $vocabulary of the dialect meta-schema."},
+    {"name":"estype date is valid","rule":["ESTYPE_KEYWORD","ESTYPE_DIALECT_URI"],"op":"metaSchema","input":{"estype":"date"},"expect":true},
+    {"name":"estype date with declared keywords is valid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"type":"string","format":"date-time","estype":"date"},"expect":true},
+    {"name":"estype application type is valid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"estype":"acme.money","type":"object"},"expect":true},
+    {"name":"estype number is invalid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"estype":5},"expect":false},
+    {"name":"estype null is invalid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"estype":null},"expect":false},
+    {"name":"estype array is invalid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"estype":["date"]},"expect":false},
+    {"name":"estype with the leading $ is invalid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"estype":"$date"},"expect":false},
+    {"name":"estype without namespace and not in the table is invalid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"estype":"money"},"expect":false},
+    {"name":"estype with wrong case is invalid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"estype":"Date"},"expect":false},
+    {"name":"estype empty string is invalid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"estype":""},"expect":false},
+    {"name":"estype undefined is invalid","rule":["ESTYPE_EXCLUDED"],"op":"metaSchema","input":{"estype":"undefined"},"expect":false},
+    {"name":"estype minKey is invalid","rule":["ESTYPE_EXCLUDED"],"op":"metaSchema","input":{"estype":"minKey"},"expect":false},
+    {"name":"estype maxKey is invalid","rule":["ESTYPE_EXCLUDED"],"op":"metaSchema","input":{"estype":"maxKey"},"expect":false},
+    {"name":"estype class is invalid","rule":["ESTYPE_EXCLUDED"],"op":"metaSchema","input":{"estype":"class"},"expect":false},
+    {"name":"nested in properties: valid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"properties":{"a":{"estype":"date"}}},"expect":true},
+    {"name":"nested in properties: invalid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"properties":{"a":{"estype":5}}},"expect":false},
+    {"name":"nested in items: excluded type is invalid","rule":["ESTYPE_EXCLUDED"],"op":"metaSchema","input":{"items":{"estype":"class"}},"expect":false},
+    {"name":"nested in $defs: invalid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"$defs":{"x":{"estype":"money"}}},"expect":false},
+    {"name":"nested in anyOf: invalid","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"anyOf":[{"type":"null"},{"estype":5}]},"expect":false},
+    {"name":"schema without estype is valid","rule":"ESTYPE_DIALECT_URI","op":"metaSchema","input":{"type":"string"},"expect":true},
+    {"name":"boolean schema is valid","rule":"ESTYPE_DIALECT_URI","op":"metaSchema","input":true,"expect":true},
+    {"name":"the dialect still checks the other keywords","rule":"ESTYPE_DIALECT_URI","op":"metaSchema","input":{"type":5},"expect":false},
+    {"name":"property named estype is not the keyword","rule":["ESTYPE_KEYWORD"],"op":"metaSchema","input":{"properties":{"estype":{"type":"string"}}},"expect":true},
+    {"name":"a schema that declares the dialect in $schema is valid","rule":"ESTYPE_DIALECT_URI","op":"metaSchema","input":{"$schema":"https://lingodata.dev/estype/schema/0.1","type":"string","estype":"date"},"expect":true}
+  ]
+}
