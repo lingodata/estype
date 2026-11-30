@@ -13,3 +13,4 @@ Resumos de sessão em [`docs/changelog/`](docs/changelog/).
 - 2026-11-30: [libs na spec revisada](docs/changelog/2026-11-30-revisao.md): `ESTYPE_CONFLICT` falha a compilação e a criação do converter, documento de definições em `https://lingodata.dev/estype/defs/0.1`, vocabulário com `false` nos meta-schemas, `UNKNOWN_ERROR_MODE` como `CONVERT_UNSUPPORTED`, vetores dos códigos novos (648/648, 32/32 regras testáveis), lacuna SHOULD do JSON Pointer no `EcsonError`
 - 2026-11-30: código e specs sob Apache 2.0 (antes, código em MIT), copyright 2026 Gustavo Gondim
 - 2026-11-30: nome da família como LingoData
+- 2026-11-30: [preparação da primeira publicação no npm](docs/changelog/2026-11-30-npm.md): versão 0.1.0, metadados, dependências entre repositórios pelo npm, `bun run link-local`, workflow `release.yml` (token ou trusted publishing)
