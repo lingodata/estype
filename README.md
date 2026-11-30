@@ -1,38 +1,38 @@
 # ESType: ECMAScript types for JSON Schema
 
-Especificação e implementação de referência do vocabulário **ESType** para JSON Schema, parte da família **LingoData**. O vocabulário diz qual tipo de JavaScript (ECMAScript) um valor tem, para que um mesmo schema aceite o valor em JSON puro e em [ECSON](https://github.com/lingodata/ecson), e para que bibliotecas convertam o valor para o tipo nativo.
+Specification and reference implementation of the **ESType** vocabulary for JSON Schema, part of the **LingoData** family. The vocabulary says which JavaScript (ECMAScript) type a value has, so that a single schema accepts the value in plain JSON and in [ECSON](https://github.com/lingodata/ecson), and so that libraries convert the value to the native type.
 
-- `spec/`: a especificação (Markdown + YAML), licença Apache 2.0. Fonte da verdade.
-- `packages/`: implementação de referência, licença Apache 2.0, TypeScript independente de runtime (Node 24 e Bun):
-  - [`@estype/core`](packages/core/): validação de `estype`, compilação, meta-schema do vocabulário e documento de definições. Nível **Compiler**. Sem dependências.
-  - [`@estype/convert`](packages/convert/): conversão para valores nativos a partir da forma ECSON e da forma em JSON puro, com o `@ecson/core`. Com o core, nível **Converter**.
-  - [`@estype/ajv`](packages/ajv/): plugin do Ajv 8 (vocabulário, compilação antes do `ajv.compile`, documento de definições, validação com conversão).
-- `conformance/`: vetores de conformidade no formato comum da família e relatório de cobertura (`conformance/coverage.md`).
-- `docs/`: decisões (`decisions.md`), problemas da spec (`spec-issues.md`), plano e resumos de sessão.
+- `spec/`: the specification (Markdown + YAML), Apache 2.0 license. Source of truth.
+- `packages/`: reference implementation, Apache 2.0 license, runtime independent TypeScript (Node 24 and Bun):
+  - [`@estype/core`](packages/core/): `estype` validation, compilation, vocabulary meta-schema and definitions document. **Compiler** level. No dependencies.
+  - [`@estype/convert`](packages/convert/): conversion to native values from the ECSON form and the plain JSON form, with `@ecson/core`. Together with the core, **Converter** level.
+  - [`@estype/ajv`](packages/ajv/): Ajv 8 plugin (vocabulary, compilation before `ajv.compile`, definitions document, validation with conversion).
+- `conformance/`: conformance vectors in the family's common format and coverage report (`conformance/coverage.md`).
+- `docs/`: decisions (`decisions.md`), spec issues (`spec-issues.md`), plan and session summaries.
 
-Os pacotes estão publicados no npm (versão 0.1.0, ESM, Node >= 24): `npm install @estype/core`, `npm install @estype/convert @ecson/core` ou `npm install @estype/ajv ajv @ecson/core` (ou `bun add`).
+The packages are published on npm (version 0.1.0, ESM, Node >= 24): `npm install @estype/core`, `npm install @estype/convert @ecson/core` or `npm install @estype/ajv ajv @ecson/core` (or `bun add`).
 
-Criado em 2026-11-13, por decisão do autor na revisão da extensão Schema da CRUD.
+Created on 2026-11-13, by the author's decision in the review of the CRUD Schema extension.
 
-## Desenvolvimento
+## Development
 
 ```sh
 bun install
-bun run verify             # build, typecheck, testes e conformidade
+bun run verify             # build, typecheck, tests and conformance
 bun run typecheck
-bun run build              # dist/ de cada pacote
-bun run test:bun           # testes no Bun
-npm run test:node          # testes no Node 24 (o npm usa o Node fixado pelo Volta)
-bun run conformance        # vetores no Bun; --write grava conformance/coverage.md
-npm run conformance:node   # vetores no Node 24
+bun run build              # dist/ of each package
+bun run test:bun           # tests on Bun
+npm run test:node          # tests on Node 24 (npm uses the Node pinned by Volta)
+bun run conformance        # vectors on Bun; --write writes conformance/coverage.md
+npm run conformance:node   # vectors on Node 24
 ```
 
-### Desenvolvimento entre repositórios
+### Development across repositories
 
-O `@ecson/core` (e, no executor de conformidade, `@ecson/bson`, `@ecson/references` e `@ecson/error`) vem do npm, em `^0.1.0`. Até os pacotes estarem no npm, e para testar mudanças entre repositórios, o `bun install` não resolve os pacotes dos outros repositórios LingoData. Use `bun run link-local` (`scripts/link-local.sh`): ele instala as dependências do registro, liga por links simbólicos os pacotes dos outros repositórios a partir de cópias vizinhas e os compila. O ESType precisa do ECSON, por padrão em `../ecson`; o caminho pode ser trocado com a variável `ECSON_DIR` (`ESTYPE_DIR` e `UNQUERY_DIR` valem para os demais repositórios). O `package.json` e o `bun.lock` não mudam, e um `bun install` posterior desfaz os links.
+`@ecson/core` (and, in the conformance runner, `@ecson/bson`, `@ecson/references` and `@ecson/error`) comes from npm, at `^0.1.0`. Until the packages are on npm, and to test changes across repositories, `bun install` does not resolve the packages of the other LingoData repositories. Use `bun run link-local` (`scripts/link-local.sh`): it installs the registry dependencies, links the packages of the other repositories by symbolic links from neighboring copies and builds them. ESType needs ECSON, by default at `../ecson`; the path can be changed with the `ECSON_DIR` variable (`ESTYPE_DIR` and `UNQUERY_DIR` apply to the other repositories). `package.json` and `bun.lock` do not change, and a later `bun install` undoes the links.
 
-Para desenvolver no repositório, os pacotes têm a condição personalizada `@estype/source`, que aponta para `src/` e só funciona dentro deste monorepo (o `src/` não vai para o pacote npm).
+To develop in the repository, the packages have the custom condition `@estype/source`, which points to `src/` and only works inside this monorepo (`src/` does not go into the npm package).
 
-### Versões e publicação
+### Versions and publication
 
-`bun scripts/release.ts set-version <versão>` muda a versão de todos os pacotes. A publicação é feita pelo workflow do GitHub Actions `.github/workflows/release.yml` (veja `docs/changelog/`).
+`bun scripts/release.ts set-version <version>` changes the version of all packages. Publication is done by the GitHub Actions workflow `.github/workflows/release.yml` (see `docs/changelog/`).

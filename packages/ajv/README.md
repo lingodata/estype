@@ -1,18 +1,18 @@
 # @estype/ajv
 
-Plugin do [Ajv](https://ajv.js.org/) 8 para o ESType 0.1.0: registra o vocabulário `estype`, compila cada schema antes do `ajv.compile`, carrega o documento de definições e valida com conversão para valores nativos.
+[Ajv](https://ajv.js.org/) 8 plugin for ESType 0.1.0: it registers the `estype` vocabulary, compiles each schema before `ajv.compile`, loads the definitions document and validates with conversion to native values.
 
-TypeScript independente de runtime, testado em Node 24 e Bun com Ajv 8.20. Somente ESM, Node >= 24.
+Runtime-independent TypeScript, tested on Node 24 and Bun with Ajv 8.20. ESM only, Node >= 24.
 
-## Instalação
+## Installation
 
 ```sh
 npm install @estype/ajv ajv @ecson/core
 ```
 
-O `ajv` (`^8.17.0`) é dependência peer, e o `@ecson/core` também, por causa do `@estype/convert`. O `@estype/core` e o `@estype/convert` vêm junto.
+`ajv` (`^8.17.0`) is a peer dependency, and so is `@ecson/core`, because of `@estype/convert`. `@estype/core` and `@estype/convert` come along.
 
-## Uso
+## Usage
 
 ```ts
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -31,22 +31,22 @@ const validate = ajv.compile({
 validate({ createdAt: '2026-11-13T10:00:00.000Z', total: 42 });                         // true
 validate({ createdAt: { $date: '2026-11-13T10:00:00.000Z' }, total: { $bigint: '42' } }); // true
 validate({ createdAt: 1 });                                                               // false
-validate({ total: -1 });                                                                  // false: minimum vale só para a forma plain
+validate({ total: -1 });                                                                  // false: minimum applies only to the plain form
 ```
 
-O ramo plain exclui a forma ECSON (`{ allOf: [declarado, { not: <ramo ECSON> }] }`), por isso os dois ramos do `oneOf` nunca se sobrepõem: a forma ECSON é aceita mesmo quando o declarado não tem `type` (por exemplo `{ estype: 'bigint', minimum: 0 }`, que aceita objetos) e com o padrão de `rel`. Sem `type`, porém, o ramo plain aceita outros objetos; declare `type` para restringir a forma plain.
+The plain branch excludes the ECSON form (`{ allOf: [declared, { not: <ECSON branch> }] }`), so the two branches of the `oneOf` never overlap: the ECSON form is accepted even when the declared schema has no `type` (for example `{ estype: 'bigint', minimum: 0 }`, which accepts objects) and with the `rel` default. Without `type`, however, the plain branch accepts other objects; declare `type` to restrict the plain form.
 
-O plugin compila (seção 2) todo schema que passa pelo Ajv (`compile`, `addSchema`, `validate`, `compileAsync` e schemas carregados para `$ref`), exceto meta-schemas. A compilação precisa acontecer antes: uma palavra macro do Ajv soma a expansão ao schema original em vez de substituí-lo, e `type: "string"` ao lado do `oneOf` rejeitaria a forma ECSON. O schema original não é alterado.
+The plugin compiles (section 2) every schema that goes through Ajv (`compile`, `addSchema`, `validate`, `compileAsync` and schemas loaded for `$ref`), except meta-schemas. Compilation has to happen first: an Ajv macro keyword adds its expansion to the original schema instead of replacing it, and `type: "string"` next to the `oneOf` would reject the ECSON form. The original schema is not changed.
 
-Erros de schema saem como `EstypeError` do `@estype/core`:
+Schema errors come out as `EstypeError` from `@estype/core`:
 
 ```ts
 ajv.compile({ estype: '$date' });       // ESTYPE_KEYWORD
-ajv.compile({ estype: 'acme.money' });  // COMPILE_NO_DEFAULT: declare a forma plain
+ajv.compile({ estype: 'acme.money' });  // COMPILE_NO_DEFAULT: declare the plain form
 ajv.compile({ allOf: [{ estype: 'date' }, { estype: 'bigint' }] }); // ESTYPE_CONFLICT
 ```
 
-### Documento de definições (`DEFS_EQUIVALENT`)
+### Definitions document (`DEFS_EQUIVALENT`)
 
 ```ts
 const validate = ajv.compile({
@@ -55,15 +55,15 @@ const validate = ajv.compile({
 validate({ createdAt: { $date: '2026-11-13T10:00:00.000Z' } }); // true
 ```
 
-### Meta-schema do dialeto
+### Dialect meta-schema
 
-Com Ajv2020, o plugin registra o meta-schema do vocabulário e o do dialeto (2020-12 + ESType). Os dois declaram o vocabulário com `false` em `$vocabulary` (`ESTYPE_DIALECT_VOCABULARY`): um validador sem o ESType ainda aceita schemas do dialeto e trata `estype` como anotação. Schemas que declaram o dialeto têm `estype` verificado em todos os subschemas:
+With Ajv2020, the plugin registers the vocabulary meta-schema and the dialect one (2020-12 + ESType). Both declare the vocabulary with `false` in `$vocabulary` (`ESTYPE_DIALECT_VOCABULARY`): a validator without ESType still accepts schemas of the dialect and treats `estype` as an annotation. Schemas that declare the dialect have `estype` checked in all subschemas:
 
 ```ts
 ajv.validateSchema({ $schema: 'https://lingodata.dev/estype/schema/0.1', properties: { a: { estype: 5 } } }); // false
 ```
 
-### Validar e converter
+### Validate and convert
 
 ```ts
 import { validateAndConvert } from '@estype/ajv';
@@ -74,29 +74,29 @@ validateAndConvert(ajv, schema, { total: 42, at: { $date: '2026-11-13T10:00:00.0
 // { valid: true, value: { total: 42n, at: Date }, errors: null }
 
 validateAndConvert(ajv, schema, { total: 'x' });
-// { valid: false, value: undefined, errors: [...erros do Ajv] }
+// { valid: false, value: undefined, errors: [...Ajv errors] }
 
-validateAndConvert(ajv, { items: { estype: 'date' } }, ['ontem']);
+validateAndConvert(ajv, { items: { estype: 'date' } }, ['yesterday']);
 // { valid: false, errors: [{ instancePath: '/0', keyword: 'estype', params: { rule: 'CONVERT_FAIL' }, ... }] }
 
-validateAndConvert(ajv, schema, { at: { $date: 'ontem' } });
+validateAndConvert(ajv, schema, { at: { $date: 'yesterday' } });
 // { valid: false, errors: [{ instancePath: '/at', keyword: 'estype', params: { rule: 'TYPEDEF_VALIDATE', ecsonRule: 'TYPE_DATE_READ' }, ... }] }
 ```
 
-`schema` pode ser um objeto ou uma chave/`$id` já registrado no Ajv. `anyOf`, `oneOf`, `if` e `contains` são decididos pelo próprio Ajv. Opção `codec`: codec ECSON com outros tipos (BSON, References, tipos de aplicação), como em `@estype/convert`. Só schemas síncronos. O `instancePath` é o caminho do valor como JSON Pointer nos dois casos (`CONVERT_PATH_POINTER`). `CONVERT_UNSUPPORTED` (tipo que o codec não conhece) e `REF_UNRESOLVED` são lançados, não viram erro de validação.
+`schema` can be an object or a key/`$id` already registered in Ajv. `anyOf`, `oneOf`, `if` and `contains` are decided by Ajv itself. `codec` option: an ECSON codec with other types (BSON, References, application types), as in `@estype/convert`. Synchronous schemas only. `instancePath` is the path of the value as a JSON Pointer in both cases (`CONVERT_PATH_POINTER`). `CONVERT_UNSUPPORTED` (a type the codec does not know) and `REF_UNRESOLVED` are thrown, they do not become a validation error.
 
-## Opções do plugin
+## Plugin options
 
-| Opção | Padrão | Uso |
+| Option | Default | Use |
 |---|---|---|
-| `formats` | `true` | Registra `date-time` e `date` como anotação (sempre válidos) quando o Ajv não os conhece, para o modo estrito aceitar os schemas padrão. Para verificar formatos, adicione `ajv-formats` antes do plugin. |
+| `formats` | `true` | Registers `date-time` and `date` as annotations (always valid) when Ajv does not know them, so strict mode accepts the default schemas. To check formats, add `ajv-formats` before the plugin. |
 
-## Compatibilidade
+## Compatibility
 
-- Ajv2020 é o alvo (a spec é sobre JSON Schema 2020-12). Com a classe padrão (draft-07) ou Ajv2019, o documento de definições é adicionado sem `$schema` e os meta-schemas do ESType não são registrados.
-- O plugin substitui o método interno `_addSchema` da instância (único ponto por onde todo schema passa) e `removeSchema`. Aplicar o plugin duas vezes não tem efeito.
-- Schemas sem `$id` usados em `validateAndConvert` são registrados sob uma chave `urn:estype:anon:N`, para o Ajv validar seus subschemas por ponteiro.
+- Ajv2020 is the target (the spec is about JSON Schema 2020-12). With the default class (draft-07) or Ajv2019, the definitions document is added without `$schema` and the ESType meta-schemas are not registered.
+- The plugin replaces the instance's internal `_addSchema` method (the single point every schema goes through) and `removeSchema`. Applying the plugin twice has no effect.
+- Schemas without `$id` used in `validateAndConvert` are registered under a `urn:estype:anon:N` key, so Ajv validates their subschemas by pointer.
 
-## Licença
+## License
 
-Apache 2.0. Copyright 2026 Gustavo Gondim. Veja [LICENSE](LICENSE).
+Apache 2.0. Copyright 2026 Gustavo Gondim. See [LICENSE](LICENSE).
