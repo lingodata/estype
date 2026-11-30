@@ -1,65 +1,65 @@
-# ESType: plano da implementação de referência
+# ESType: reference implementation plan
 
-Escrito em 2026-11-13 pelo agente construtor. Fonte da verdade: `spec/` (0.1.0). Restrições comuns: `~/repos/lingodata/ecson/docs/superpowers/specs/2026-11-12-implementation-design.md`. Formato dos vetores: `~/repos/lingodata/ecson/conformance/README.md` (formato 1).
+Written on 2026-11-13 by the builder agent. Source of truth: `spec/` (0.1.0). Common constraints: `~/repos/lingodata/ecson/docs/superpowers/specs/2026-11-12-implementation-design.md`. Vector format: `~/repos/lingodata/ecson/conformance/README.md` (format 1).
 
-## Objetivo
+## Goal
 
-Três pacotes TypeScript independentes de runtime (Node 24 e Bun), licença MIT, num monorepo Bun em `packages/`:
+Three runtime-independent TypeScript packages (Node 24 and Bun), MIT license, in a Bun monorepo in `packages/`:
 
-1. `@estype/core`: sem dependências. Validação dos valores de `estype`, compilação (seção 2), meta-schema do vocabulário e documento de definições (seção 3). Nível **Compiler**.
-2. `@estype/convert`: conversão (seção 4) de um valor JSON já lido, guiada por um schema, para valores nativos, aceitando a forma ECSON e a forma em JSON puro. Usa o `@ecson/core` da cópia congelada (`file:`). Com o core, declara **Converter**.
-3. `@estype/ajv`: plugin do Ajv 8 que registra o vocabulário, compila o schema antes do `ajv.compile`, carrega o documento de definições e oferece validação com conversão.
+1. `@estype/core`: no dependencies. Validation of `estype` values, compilation (section 2), vocabulary meta-schema and definitions document (section 3). Level **Compiler**.
+2. `@estype/convert`: conversion (section 4) of an already-read JSON value, guided by a schema, into native values, accepting both the ECSON form and the plain JSON form. Uses `@ecson/core` from the frozen copy (`file:`). With the core, it declares **Converter**.
+3. `@estype/ajv`: Ajv 8 plugin that registers the vocabulary, compiles the schema before `ajv.compile`, loads the definitions document and offers validation with conversion.
 
-Mais: vetores de conformidade em `conformance/vectors/`, executor `scripts/conformance.ts` com relatório de cobertura, `docs/decisions.md`, `docs/spec-issues.md`.
+Also: conformance vectors in `conformance/vectors/`, runner `scripts/conformance.ts` with coverage report, `docs/decisions.md`, `docs/spec-issues.md`.
 
-## Arquitetura
+## Architecture
 
 ### `@estype/core`
 
-- `constants.ts`: `SPEC_VERSION`, `VOCABULARY_URI` (`https://lingodata.dev/estype/vocab/0.1`), `META_SCHEMA_URI` (`https://lingodata.dev/estype/meta/0.1`, escolha nossa), `DIALECT_URI` (`https://lingodata.dev/estype/schema/0.1`, escolha nossa), `DEFINITIONS_ID` (`https://lingodata.dev/estype/0.1/defs`), `DEFAULT_PLAIN_SCHEMAS` (tabela 2.1), `ES_TYPES` (chaves da tabela), `EXCLUDED_TYPES`, `OUTSIDE_KEYWORDS`.
-- `errors.ts`: `EstypeError { code, category, path, rule?, cause? }`. Códigos da spec: `ESTYPE_KEYWORD`, `ESTYPE_EXCLUDED`, `ESTYPE_SUBSCHEMA`, `COMPILE_NO_DEFAULT`, `CONVERT_FAIL`. Códigos de implementação: `SCHEMA_INVALID`, `REF_UNRESOLVED`, `CONVERT_UNSUPPORTED`.
-- `keyword.ts`: `checkEstype(value)` e `isEstype(value)`. Válido: um nome da tabela 2.1, ou um nome com namespace (segmentos não vazios separados por `.`), sem `$` inicial; `undefined`, `minKey`, `maxKey`, `class` dão `ESTYPE_EXCLUDED`.
-- `schema-walk.ts`: lista das palavras com subschemas do 2020-12 (únicas, em array, em mapa), mais `definitions`, `dependencies`, `additionalItems` e `items` em array do draft 7. Só essas posições são percorridas; `const`, `enum`, `default`, `examples` e palavras desconhecidas nunca.
-- `resolve.ts`: índice de recursos de um documento (`$id`, `$anchor`, `$dynamicAnchor`, ponteiros JSON) e resolução de `$ref`, usado pela checagem `ESTYPE_SUBSCHEMA` e pela conversão.
-- `compile.ts`: `compile(schema)` puro (nunca altera a entrada). Compila filhos primeiro; em cada subschema com `estype` T: se já tem o `oneOf` produzido (2 ramos, o primeiro igual ao ramo ECSON de T, e só palavras de fora além do `oneOf`), deixa como está (`COMPILE_IDEMPOTENT`); senão separa as palavras de fora, monta o ramo plain (declarado, ou padrão da tabela, ou `COMPILE_NO_DEFAULT`) e devolve `{ ...fora, oneOf: [ramoEcson(T), plain] }`. `ecsonBranch(T)`, `isCompiledEstype(S)`.
-- `check.ts`: `checkSchema(schema)`: valida todos os `estype` e `ESTYPE_SUBSCHEMA` (`estype` junto de `$ref` cujo alvo, resolvível no documento ou no documento de definições, também tem `estype`).
-- `meta.ts`: meta-schema do vocabulário (só a propriedade `estype`) e meta-schema do dialeto (2020-12 + ESType, com `$vocabulary`).
-- `definitions.ts`: documento de definições gerado por `compile({ estype: T })` para cada T da tabela; `definitionRef(T)`, `definitionType(uri)`.
+- `constants.ts`: `SPEC_VERSION`, `VOCABULARY_URI` (`https://lingodata.dev/estype/vocab/0.1`), `META_SCHEMA_URI` (`https://lingodata.dev/estype/meta/0.1`, our choice), `DIALECT_URI` (`https://lingodata.dev/estype/schema/0.1`, our choice), `DEFINITIONS_ID` (`https://lingodata.dev/estype/0.1/defs`), `DEFAULT_PLAIN_SCHEMAS` (table 2.1), `ES_TYPES` (keys of the table), `EXCLUDED_TYPES`, `OUTSIDE_KEYWORDS`.
+- `errors.ts`: `EstypeError { code, category, path, rule?, cause? }`. Spec codes: `ESTYPE_KEYWORD`, `ESTYPE_EXCLUDED`, `ESTYPE_SUBSCHEMA`, `COMPILE_NO_DEFAULT`, `CONVERT_FAIL`. Implementation codes: `SCHEMA_INVALID`, `REF_UNRESOLVED`, `CONVERT_UNSUPPORTED`.
+- `keyword.ts`: `checkEstype(value)` and `isEstype(value)`. Valid: a name from table 2.1, or a namespaced name (non-empty segments separated by `.`), without a leading `$`; `undefined`, `minKey`, `maxKey`, `class` give `ESTYPE_EXCLUDED`.
+- `schema-walk.ts`: list of the 2020-12 keywords with subschemas (single, in array, in map), plus `definitions`, `dependencies`, `additionalItems` and `items` as an array from draft 7. Only these positions are walked; `const`, `enum`, `default`, `examples` and unknown keywords never are.
+- `resolve.ts`: resource index of a document (`$id`, `$anchor`, `$dynamicAnchor`, JSON pointers) and `$ref` resolution, used by the `ESTYPE_SUBSCHEMA` check and by conversion.
+- `compile.ts`: pure `compile(schema)` (never changes the input). Compiles children first; in each subschema with `estype` T: if it already has the produced `oneOf` (2 branches, the first equal to the ECSON branch of T, and only outside keywords besides the `oneOf`), it leaves it as is (`COMPILE_IDEMPOTENT`); otherwise it separates the outside keywords, builds the plain branch (declared, or the table default, or `COMPILE_NO_DEFAULT`) and returns `{ ...outside, oneOf: [ecsonBranch(T), plain] }`. `ecsonBranch(T)`, `isCompiledEstype(S)`.
+- `check.ts`: `checkSchema(schema)`: validates all `estype` values and `ESTYPE_SUBSCHEMA` (`estype` together with a `$ref` whose target, resolvable in the document or in the definitions document, also has `estype`).
+- `meta.ts`: vocabulary meta-schema (only the `estype` property) and dialect meta-schema (2020-12 + ESType, with `$vocabulary`).
+- `definitions.ts`: definitions document generated by `compile({ estype: T })` for each T in the table; `definitionRef(T)`, `definitionType(uri)`.
 - `conformance.ts`: `conformance = { spec: 'estype', specVersion, level: 'Compiler', types }`.
 
 ### `@estype/convert`
 
-- `convertValue(type, value, options)`: um valor na forma ECSON (`{ "$T": ... }`, decodificado pelo codec) ou na forma em JSON puro (convertida para a forma serializada da tag, com as chaves `$` escapadas por `codec.encode`, e decodificada pelo codec, que valida pela `TYPEDEF_VALIDATE` do ECSON). `null` e valores que já não são JSON (nativos) passam sem mudança. Falha: `CONVERT_FAIL` com o caminho.
-- `convert(schema, value, options)`: percorre schema e valor juntos, de baixo para cima, sem alterar a entrada (cópia sob demanda). Aplicadores por posição: `properties`, `patternProperties`, `additionalProperties`, `prefixItems`, `items`, `allOf`, `$ref`, `$dynamicRef` (resolução estática), `dependentSchemas`, `unevaluated*` (aproximado). Condicionais (`anyOf`, `oneOf`, `if`/`then`/`else`, `contains`): decididos pelo gancho `options.validate(schema, value, location)` quando presente; senão por aproximação (checagem rápida de `type`, `const`, `enum`, `required`, `properties` e forma ECSON, e conversão sem erro). O `oneOf` produzido pela compilação é decidido pela forma do valor, sem gancho.
-- Opções: `codec` (padrão: `@ecson/core`), `schemas` (documentos extras por `$id`), `validate`.
-- `conformance` com nível `Converter` e os tipos que o codec padrão converte.
+- `convertValue(type, value, options)`: a value in the ECSON form (`{ "$T": ... }`, decoded by the codec) or in the plain JSON form (converted to the serialized form of the tag, with `$` keys escaped by `codec.encode`, and decoded by the codec, which validates through ECSON `TYPEDEF_VALIDATE`). `null` and values that are already not JSON (native) pass through unchanged. Failure: `CONVERT_FAIL` with the path.
+- `convert(schema, value, options)`: walks schema and value together, bottom up, without changing the input (copy on demand). Applicators by position: `properties`, `patternProperties`, `additionalProperties`, `prefixItems`, `items`, `allOf`, `$ref`, `$dynamicRef` (static resolution), `dependentSchemas`, `unevaluated*` (approximate). Conditionals (`anyOf`, `oneOf`, `if`/`then`/`else`, `contains`): decided by the hook `options.validate(schema, value, location)` when present; otherwise by approximation (quick check of `type`, `const`, `enum`, `required`, `properties` and ECSON form, and conversion without error). The `oneOf` produced by compilation is decided by the shape of the value, without the hook.
+- Options: `codec` (default: `@ecson/core`), `schemas` (extra documents by `$id`), `validate`.
+- `conformance` with level `Converter` and the types the default codec converts.
 
 ### `@estype/ajv`
 
-- `estype(ajv, options)` (também `default`): `addKeyword('estype')` com checagem do valor, `addMetaSchema` do vocabulário e do dialeto, `addSchema(definitions)`, formatos `date-time` e `date` como anotação quando o Ajv não os tem, e interceptação de `ajv._addSchema` para compilar todo schema que não é meta-schema (cache original → compilado em `WeakMap`).
-- `validateAndConvert(ajv, schema | id, data, options)`: valida com o Ajv e, se válido, converte com `@estype/convert`, usando `ajv.getSchema(base + '#' + ponteiro)` como gancho dos condicionais; falha de conversão vira erro no formato do Ajv (`keyword: 'estype'`, `params.rule: 'CONVERT_FAIL'`).
+- `estype(ajv, options)` (also `default`): `addKeyword('estype')` with value check, `addMetaSchema` of the vocabulary and the dialect, `addSchema(definitions)`, `date-time` and `date` formats as annotation when Ajv does not have them, and interception of `ajv._addSchema` to compile every schema that is not a meta-schema (original → compiled cache in a `WeakMap`).
+- `validateAndConvert(ajv, schema | id, data, options)`: validates with Ajv and, if valid, converts with `@estype/convert`, using `ajv.getSchema(base + '#' + pointer)` as the hook for conditionals; a conversion failure becomes an error in the Ajv format (`keyword: 'estype'`, `params.rule: 'CONVERT_FAIL'`).
 
-## Vetores (spec `estype`, formato 1)
+## Vectors (spec `estype`, format 1)
 
 | `op` | `input` | `expect` |
 |---|---|---|
-| `checkEstype` | valor de `estype` (qualquer JSON) | `true`, ou `error` |
-| `compile` | schema | schema compilado (objetos comparados sem ordem de membros) |
-| `definition` | ES type | a entrada em `$defs` do documento de definições |
+| `checkEstype` | value of `estype` (any JSON) | `true`, or `error` |
+| `compile` | schema | compiled schema (objects compared without member order) |
+| `definition` | ES type | the entry in `$defs` of the definitions document |
 | `vocabulary` | `null` | `{ "vocabulary": <URI>, "definitions": <$id> }` |
-| `validate` | `{ "schema", "instance" }` | booleano: instância contra `compile(schema)` num validador 2020-12 comum, com o documento de definições disponível |
-| `metaSchema` | schema | booleano: válido contra o meta-schema do dialeto ESType |
-| `convert` | `{ "schema", "value" }` | descrição de valor do host (linguagem comum), ou `error` com `path` |
+| `validate` | `{ "schema", "instance" }` | boolean: instance against `compile(schema)` in a plain 2020-12 validator, with the definitions document available |
+| `metaSchema` | schema | boolean: valid against the ESType dialect meta-schema |
+| `convert` | `{ "schema", "value" }` | host value description (common language), or `error` with `path` |
 
-Extensão ao formato comum, documentada em `conformance/README.md`: `error.path` (opcional, array de chaves e índices), comparado quando presente.
+Extension to the common format, documented in `conformance/README.md`: `error.path` (optional, array of keys and indexes), compared when present.
 
-## Tarefas (TDD, commit por tarefa)
+## Tasks (TDD, one commit per task)
 
-1. Esqueleto do monorepo, `docs/decisions.md`, `docs/spec-issues.md`.
-2. Core: constantes, erros, `checkEstype` (testes primeiro).
-3. Core: percurso de subschemas, resolução, `compile` e `checkSchema` (testes primeiro, inclusive idempotência e exemplo da spec).
-4. Core: meta-schemas, documento de definições, `conformance`, README.
-5. Convert: `convertValue` por tipo e `convert` com aplicadores (testes primeiro), README com a API para a leitura com schema no ECSON.
-6. Ajv: plugin, `validateAndConvert`, testes com Ajv2020, README com exemplos.
-7. Conformidade: vetores por regra, executor, `conformance/README.md`, `conformance/coverage.md`.
-8. Build, typecheck, testes em Bun e Node, conformidade em Bun e Node; resumo da sessão em `docs/changelog/` e `CHANGELOG.md`.
+1. Monorepo skeleton, `docs/decisions.md`, `docs/spec-issues.md`.
+2. Core: constants, errors, `checkEstype` (tests first).
+3. Core: subschema walk, resolution, `compile` and `checkSchema` (tests first, including idempotence and the spec example).
+4. Core: meta-schemas, definitions document, `conformance`, README.
+5. Convert: `convertValue` per type and `convert` with applicators (tests first), README with the API for reading with a schema in ECSON.
+6. Ajv: plugin, `validateAndConvert`, tests with Ajv2020, README with examples.
+7. Conformance: vectors per rule, runner, `conformance/README.md`, `conformance/coverage.md`.
+8. Build, typecheck, tests on Bun and Node, conformance on Bun and Node; session summary in `docs/changelog/` and `CHANGELOG.md`.

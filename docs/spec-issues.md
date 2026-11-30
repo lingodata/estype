@@ -1,132 +1,132 @@
-# Problemas encontrados na spec (ESType 0.1.0)
+# Issues found in the spec (ESType 0.1.0)
 
-Registro do construtor da implementação de referência (2026-11-13). A spec não foi alterada; cada item traz a interpretação seguida no código (marcada com o código da regra) e uma proposta. Itens resolvidos pelo autor na spec têm a linha **Status**.
+Log kept by the builder of the reference implementation (2026-11-13). The spec was not changed; each item gives the interpretation followed in the code (marked with the rule code) and a proposal. Items resolved by the author in the spec have a **Status** line.
 
-## 1. `$schema` e `$vocabulary` fora da lista de palavras que ficam fora
+## 1. `$schema` and `$vocabulary` missing from the list of keywords that stay outside
 
-- Arquivo: `spec/sections/02-compilation.md`, `COMPILE_OUTSIDE_KEYWORDS`.
-- Problema: a lista não inclui `$schema` nem `$vocabulary`. Seguida ao pé da letra, `{ "$schema": "...", "estype": "date" }` move `$schema` para o ramo plain, que não é raiz de recurso; o JSON Schema 2020-12 (Core, seção 8.1.1) diz que `$schema` MUST NOT aparecer fora de raízes de recurso. Com `$id` fora e `$schema` dentro, o recurso perde o dialeto.
-- Interpretação: `$schema` e `$vocabulary` ficam fora, como `$id` (`OUTSIDE_KEYWORDS` em `packages/core/src/constants.ts`).
-- Proposta: acrescentar `$schema` e `$vocabulary` à lista.
-- **Status:** resolvido pela spec em 2026-11-27 (`COMPILE_OUTSIDE_KEYWORDS` inclui `$schema` e `$vocabulary`). A interpretação virou regra; vetores `outside keyword: $schema` e `$vocabulary` em `compile.json`.
+- File: `spec/sections/02-compilation.md`, `COMPILE_OUTSIDE_KEYWORDS`.
+- Problem: the list does not include `$schema` or `$vocabulary`. Followed to the letter, `{ "$schema": "...", "estype": "date" }` moves `$schema` to the plain branch, which is not a resource root; JSON Schema 2020-12 (Core, section 8.1.1) says `$schema` MUST NOT appear outside resource roots. With `$id` outside and `$schema` inside, the resource loses its dialect.
+- Interpretation: `$schema` and `$vocabulary` stay outside, like `$id` (`OUTSIDE_KEYWORDS` in `packages/core/src/constants.ts`).
+- Proposal: add `$schema` and `$vocabulary` to the list.
+- **Status:** resolved by the spec on 2026-11-27 (`COMPILE_OUTSIDE_KEYWORDS` includes `$schema` and `$vocabulary`). The interpretation became a rule; vectors `outside keyword: $schema` and `$vocabulary` in `compile.json`.
 
-## 2. URI do meta-schema não definida
+## 2. Meta-schema URI not defined
 
-- Arquivo: `spec/sections/01-vocabulary.md`, `ESTYPE_VOCABULARY_URI`.
-- Problema: a spec define a URI do vocabulário e do documento de definições, mas não a do meta-schema que descreve `estype`, nem a de um dialeto (2020-12 + ESType) que schemas possam declarar em `$schema`.
-- Interpretação: meta-schema do vocabulário em `https://lingodata.dev/estype/meta/0.1` e dialeto em `https://lingodata.dev/estype/schema/0.1`, seguindo o padrão do 2020-12 (`.../vocab/...`, `.../meta/...`). Ambos provisórios.
-- Proposta: a spec nomear as duas URIs (e publicá-las junto com a do vocabulário).
-- **Status:** resolvido pela spec em 2026-11-27 (`ESTYPE_VOCABULARY_URI` nomeia o meta-schema `https://lingodata.dev/estype/meta/0.1` e o dialeto `https://lingodata.dev/estype/schema/0.1`, as URIs que a implementação já usava). O vetor `vocabulary` confere as duas. Em 2026-11-30 as duas URIs ganharam regras próprias (`ESTYPE_META_SCHEMA_URI`, `ESTYPE_DIALECT_URI`) e o documento de definições passou a `https://lingodata.dev/estype/defs/0.1`.
+- File: `spec/sections/01-vocabulary.md`, `ESTYPE_VOCABULARY_URI`.
+- Problem: the spec defines the URI of the vocabulary and of the definitions document, but not the one of the meta-schema that describes `estype`, nor the one of a dialect (2020-12 + ESType) that schemas can declare in `$schema`.
+- Interpretation: vocabulary meta-schema at `https://lingodata.dev/estype/meta/0.1` and dialect at `https://lingodata.dev/estype/schema/0.1`, following the 2020-12 pattern (`.../vocab/...`, `.../meta/...`). Both provisional.
+- Proposal: the spec names both URIs (and publishes them together with the vocabulary one).
+- **Status:** resolved by the spec on 2026-11-27 (`ESTYPE_VOCABULARY_URI` names the meta-schema `https://lingodata.dev/estype/meta/0.1` and the dialect `https://lingodata.dev/estype/schema/0.1`, the URIs the implementation already used). The `vocabulary` vector checks both. On 2026-11-30 the two URIs got their own rules (`ESTYPE_META_SCHEMA_URI`, `ESTYPE_DIALECT_URI`) and the definitions document moved to `https://lingodata.dev/estype/defs/0.1`.
 
-## 3. "Subschema que descreve um valor" não é verificável
+## 3. "Subschema that describes a value" is not verifiable
 
-- Arquivo: `spec/sections/01-vocabulary.md`, `ESTYPE_SUBSCHEMA`.
-- Problema: a primeira parte ("MUST appear in a subschema that describes one value") não diz o que seria um subschema que não descreve um valor. Todo subschema descreve a instância em que é aplicado.
-- Interpretação: só a segunda parte é verificada (`estype` junto de `$ref` cujo alvo, resolvível no próprio documento ou no documento de definições, também tem `estype`). `estype` em posições que não são subschemas (dentro de `const`, `enum`, `default`, `examples`, ou como nome de propriedade) não é palavra-chave e é ignorado.
-- Proposta: reescrever a primeira parte (por exemplo, "`estype` is a keyword of a schema object") ou removê-la.
-- **Status:** resolvido pela spec em 2026-11-27 (`ESTYPE_SUBSCHEMA`: "`estype` is a keyword of a schema object"; só a parte do `$ref` é verificável, como antes).
+- File: `spec/sections/01-vocabulary.md`, `ESTYPE_SUBSCHEMA`.
+- Problem: the first part ("MUST appear in a subschema that describes one value") does not say what a subschema that does not describe a value would be. Every subschema describes the instance it is applied to.
+- Interpretation: only the second part is checked (`estype` next to a `$ref` whose target, resolvable in the document itself or in the definitions document, also has `estype`). `estype` in positions that are not subschemas (inside `const`, `enum`, `default`, `examples`, or as a property name) is not a keyword and is ignored.
+- Proposal: rewrite the first part (for example, "`estype` is a keyword of a schema object") or remove it.
+- **Status:** resolved by the spec on 2026-11-27 (`ESTYPE_SUBSCHEMA`: "`estype` is a keyword of a schema object"; only the `$ref` part is verifiable, as before).
 
-## 4. Conversão de `null` em campos anuláveis
+## 4. Converting `null` in nullable fields
 
-- Arquivo: `spec/sections/04-conversion.md`, `CONVERT_PLAIN_SHOULD`, `CONVERT_FAIL`; ECSON seção 5.3.
-- Problema: na forma em JSON puro do ECSON, `null` é a forma de uma data inválida e de `NaN`/`Infinity`. Um schema `{ "estype": "date", "type": ["string", "null"] }` declara um campo anulável; converter `null` em data inválida seria surpreendente, e falhar com `CONVERT_FAIL` rejeitaria um valor que o schema aceita.
-- Interpretação: `null` nunca é convertido; fica `null` (`convertValue` em `packages/convert/src/value.ts`).
-- Proposta: a seção 4 dizer que `null` é mantido quando o schema o aceita.
-- **Status:** resolvido pela spec em 2026-11-27 (`CONVERT_NULL`). Vetores em `convert.json`, inclusive `number` (cuja forma em JSON puro de `NaN` é `null`) e membros de `set`.
+- File: `spec/sections/04-conversion.md`, `CONVERT_PLAIN_SHOULD`, `CONVERT_FAIL`; ECSON section 5.3.
+- Problem: in the plain JSON form of ECSON, `null` is the form of an invalid date and of `NaN`/`Infinity`. A schema `{ "estype": "date", "type": ["string", "null"] }` declares a nullable field; converting `null` into an invalid date would be surprising, and failing with `CONVERT_FAIL` would reject a value the schema accepts.
+- Interpretation: `null` is never converted; it stays `null` (`convertValue` in `packages/convert/src/value.ts`).
+- Proposal: section 4 says that `null` is kept when the schema accepts it.
+- **Status:** resolved by the spec on 2026-11-27 (`CONVERT_NULL`). Vectors in `convert.json`, including `number` (whose plain JSON form of `NaN` is `null`) and `set` members.
 
-## 5. Formas aceitas na conversão quando o schema declarado difere do padrão
+## 5. Forms accepted in conversion when the declared schema differs from the default
 
-- Arquivo: `spec/sections/04-conversion.md`, `CONVERT_PLAIN_SHOULD`; `spec/sections/02-compilation.md`, `COMPILE_PLAIN_BRANCH`.
-- Problema: o autor pode declarar outra forma plain (por exemplo `bigint` como string de dígitos, recomendado pelo I-JSON, ou `date` como inteiro epoch). A seção 4 fala em converter "from its plain JSON form", que no ECSON é uma só por tipo.
-- Interpretação: a conversão aceita a forma em JSON puro do ECSON e também a forma serializada da tag (o valor interno do typed value): `bigint` aceita número inteiro ou string; `date` aceita string RFC 3339, ano expandido ou inteiro epoch; `number` aceita número ou `"NaN"`, `"Infinity"`, `"-Infinity"`, `"-0"`; `regexp` aceita `"/source/flags"` ou `{ source, flags }`; `bytes` aceita Base64 (vira `Uint8Array`) ou `{ type, data }`.
-- Proposta: a seção 4 dizer quais formas um conversor aceita (no mínimo a forma em JSON puro do ECSON e a forma serializada da tag).
-- **Status:** resolvido pela spec em 2026-11-27 (`CONVERT_ACCEPTED_FORMS`: forma em JSON puro e forma serializada de dentro da tag). Vetores em `convert.json` e `convert-extension-bson.json` (`binary` como `{ base64, subType }`).
+- File: `spec/sections/04-conversion.md`, `CONVERT_PLAIN_SHOULD`; `spec/sections/02-compilation.md`, `COMPILE_PLAIN_BRANCH`.
+- Problem: the author can declare another plain form (for example `bigint` as a digit string, recommended by I-JSON, or `date` as an epoch integer). Section 4 speaks of converting "from its plain JSON form", which in ECSON is only one per type.
+- Interpretation: conversion accepts the plain JSON form of ECSON and also the serialized form of the tag (the inner value of the typed value): `bigint` accepts an integer number or a string; `date` accepts an RFC 3339 string, an expanded year or an epoch integer; `number` accepts a number or `"NaN"`, `"Infinity"`, `"-Infinity"`, `"-0"`; `regexp` accepts `"/source/flags"` or `{ source, flags }`; `bytes` accepts Base64 (becomes `Uint8Array`) or `{ type, data }`.
+- Proposal: section 4 says which forms a converter accepts (at least the plain JSON form of ECSON and the serialized form of the tag).
+- **Status:** resolved by the spec on 2026-11-27 (`CONVERT_ACCEPTED_FORMS`: plain JSON form and serialized form from inside the tag). Vectors in `convert.json` and `convert-extension-bson.json` (`binary` as `{ base64, subType }`).
 
-## 6. Subschemas aninhados dentro da forma ECSON
+## 6. Subschemas nested inside the ECSON form
 
-- Arquivo: `spec/sections/02-compilation.md` e `04-conversion.md`.
-- Problema: em `{ "estype": "set", "items": { "estype": "date" } }`, o ramo ECSON só verifica a forma; `items` fica no ramo plain. Com a entrada `{ "$set": ["2024-01-15T00:00:00.000Z"] }`, a spec não diz se a conversão aplica `items` aos membros do `Set`.
-- Interpretação: dentro da forma ECSON valem só as regras do ECSON (o `Set` fica com a string); subschemas aninhados se aplicam só à forma plain.
-- Proposta: deixar explícito na seção 4.
-- **Status:** resolvido pela spec em 2026-11-27, no sentido contrário ao da interpretação (`CONVERT_NESTED`: os subschemas aninhados se aplicam aos membros depois da conversão, também na forma ECSON). A conversão mudou (`docs/decisions.md`, "Subschemas aninhados depois da conversão"): `{ "$set": ["2024-01-15T00:00:00.000Z"] }` com `items: { estype: "date" }` dá um `Set` com um `Date`.
+- File: `spec/sections/02-compilation.md` and `04-conversion.md`.
+- Problem: in `{ "estype": "set", "items": { "estype": "date" } }`, the ECSON branch only checks the form; `items` stays in the plain branch. With the input `{ "$set": ["2024-01-15T00:00:00.000Z"] }`, the spec does not say whether conversion applies `items` to the members of the `Set`.
+- Interpretation: inside the ECSON form only the ECSON rules apply (the `Set` keeps the string); nested subschemas apply only to the plain form.
+- Proposal: make it explicit in section 4.
+- **Status:** resolved by the spec on 2026-11-27, in the opposite sense to the interpretation (`CONVERT_NESTED`: nested subschemas apply to the members after conversion, also in the ECSON form). Conversion changed (`docs/decisions.md`, "Nested subschemas after conversion"): `{ "$set": ["2024-01-15T00:00:00.000Z"] }` with `items: { estype: "date" }` gives a `Set` with a `Date`.
 
-## 7. Gramática das tags de aplicação
+## 7. Grammar of application tags
 
-- Arquivo: `spec/sections/01-vocabulary.md`, `ESTYPE_KEYWORD`; ECSON seção 6.
-- Problema: o ECSON exige `.` em tags de aplicação, mas não define os caracteres permitidos nem segmentos vazios (`acme.`, `.money`, `a..b`).
-- Interpretação: segmentos não vazios separados por `.`, sem `$` inicial (`/^[^$.][^.]*(?:\.[^.]+)+$/`).
-- Proposta: o ECSON definir a gramática de tags; o ESType referenciá-la.
-- **Status:** resolvido pela spec em 2026-11-27 (`ESTYPE_KEYWORD` cita a gramática de tags da ECSON, `TAG_GRAMMAR`, ECSON main `1720161`: dois ou mais segmentos não vazios separados por `.`, o primeiro sem `$` inicial). A expressão da implementação já seguia essa gramática; vetor novo `acme.$money` (válido).
+- File: `spec/sections/01-vocabulary.md`, `ESTYPE_KEYWORD`; ECSON section 6.
+- Problem: ECSON requires `.` in application tags, but does not define the allowed characters or empty segments (`acme.`, `.money`, `a..b`).
+- Interpretation: non-empty segments separated by `.`, without a leading `$` (`/^[^$.][^.]*(?:\.[^.]+)+$/`).
+- Proposal: ECSON defines the tag grammar; ESType references it.
+- **Status:** resolved by the spec on 2026-11-27 (`ESTYPE_KEYWORD` cites the ECSON tag grammar, `TAG_GRAMMAR`, ECSON main `1720161`: two or more non-empty segments separated by `.`, the first without a leading `$`). The implementation's expression already followed this grammar; new vector `acme.$money` (valid).
 
-## 8. Detecção do `oneOf` produzido (`COMPILE_IDEMPOTENT`)
+## 8. Detecting the produced `oneOf` (`COMPILE_IDEMPOTENT`)
 
-- Arquivo: `spec/sections/02-compilation.md`, `COMPILE_IDEMPOTENT`.
-- Problema: um autor pode escrever `estype` com um `oneOf` próprio cujo primeiro ramo é igual ao ramo ECSON; não há como distinguir do `oneOf` produzido.
-- Interpretação: um subschema com `estype`, `oneOf` de dois ramos (o primeiro igual ao ramo ECSON de T, o segundo um `allOf` de um schema e de `{ "not": <ramo ECSON de T> }`), e nenhuma outra palavra além das que ficam fora, é tratado como compilado. Um `oneOf` declarado que não tem essa forma vai para o ramo plain.
-- Proposta: aceitar essa definição na spec.
-- **Status:** resolvido pela spec em 2026-11-27 (`COMPILE_IDEMPOTENT` adota a definição da interpretação). Vetores de `oneOf` declarado que não tem essa forma em `compile.json`. Em 2026-11-30 a definição virou regra própria (`COMPILE_DETECT`), com vetores próprios (ordem dos ramos, ramo ECSON de outro tipo, palavra ao lado do `allOf`, três ramos, exclusão diferente).
+- File: `spec/sections/02-compilation.md`, `COMPILE_IDEMPOTENT`.
+- Problem: an author can write `estype` with their own `oneOf` whose first branch is equal to the ECSON branch; there is no way to tell it apart from the produced `oneOf`.
+- Interpretation: a subschema with `estype`, a `oneOf` of two branches (the first equal to the ECSON branch of T, the second an `allOf` of a schema and of `{ "not": <ECSON branch of T> }`), and no other keyword besides those that stay outside, is treated as compiled. A declared `oneOf` that does not have this shape goes to the plain branch.
+- Proposal: accept this definition in the spec.
+- **Status:** resolved by the spec on 2026-11-27 (`COMPILE_IDEMPOTENT` adopts the interpretation's definition). Vectors of a declared `oneOf` that does not have this shape in `compile.json`. On 2026-11-30 the definition became its own rule (`COMPILE_DETECT`), with its own vectors (branch order, ECSON branch of another type, keyword next to the `allOf`, three branches, different exclusion).
 
-## 9. Ponteiros JSON para dentro do schema declarado
+## 9. JSON pointers into the declared schema
 
-- Arquivo: `spec/sections/02-compilation.md`, `COMPILE_REWRITE`.
-- Problema: a compilação move o schema declarado para `oneOf/1`. Um `$ref` como `#/properties/a/items`, que aponta para dentro de um subschema com `estype`, deixa de resolver depois de compilado (o alvo passa a ser `#/properties/a/oneOf/1/allOf/0/items`). `$defs` fica fora, por isso `#/$defs/...` continua valendo.
-- Interpretação: nenhuma reescrita de ponteiros; limitação documentada.
-- Proposta: recomendar `$defs` e `$anchor` para alvos de `$ref`, ou exigir que a compilação reescreva esses ponteiros.
-- **Status:** resolvido pela spec em 2026-11-27 (nota "References into declared schemas" na seção 2: recomenda `$defs` e `$anchor`). Sem reescrita de ponteiros; nota no README do `@estype/core`.
+- File: `spec/sections/02-compilation.md`, `COMPILE_REWRITE`.
+- Problem: compilation moves the declared schema to `oneOf/1`. A `$ref` such as `#/properties/a/items`, which points inside a subschema with `estype`, stops resolving after compilation (the target becomes `#/properties/a/oneOf/1/allOf/0/items`). `$defs` stays outside, so `#/$defs/...` remains valid.
+- Interpretation: no pointer rewriting; documented limitation.
+- Proposal: recommend `$defs` and `$anchor` for `$ref` targets, or require compilation to rewrite these pointers.
+- **Status:** resolved by the spec on 2026-11-27 ("References into declared schemas" note in section 2: recommends `$defs` and `$anchor`). No pointer rewriting; note in the README of `@estype/core`.
 
-## 10. Versão do ECSON referenciada e tipos fora da cópia congelada
+## 10. Referenced ECSON version and types outside the frozen copy
 
-- Arquivo: `spec/sections/02-compilation.md` (tabela 2.1), `05-conformance-and-references.md`.
-- Problema: a tabela inclui `error` (conjunto Error, ECSON seção 4.3) e `ESTYPE_EXCLUDED` cita `class` (ECSON seção 5.4), que entraram no ECSON 0.2.0 depois do commit `32d7af2` usado como cópia congelada do `@ecson/core`. A spec do ESType não diz a qual versão do ECSON se refere.
-- Interpretação: compilação de todos os tipos; conversão de `error`, BSON (`binary`, `oid`, `numberDecimal`, `timestamp`), References (`rel`) e tipos de aplicação só com um codec que os conheça (`CONVERT_UNSUPPORTED` caso contrário). A declaração de conformidade lista os tipos convertidos pelo codec padrão.
-- Proposta: a seção 5.2 citar a versão do ECSON (ou "ECSON 0.2.x").
-- Nota (2026-11-27): a cópia congelada passou a ser `c94d306`, que já tem `$error` e `$class`. O executor de conformidade carrega os conjuntos BSON, References e Error, e os vetores de `convert-extension-*.json` rodam. A pergunta da versão referenciada continua aberta.
-- **Status:** resolvido pela spec em 2026-11-27 (seção 5.2 cita ECSON `0.2.x`). A cópia congelada `c94d306` é da linha 0.2.
+- File: `spec/sections/02-compilation.md` (table 2.1), `05-conformance-and-references.md`.
+- Problem: the table includes `error` (Error set, ECSON section 4.3) and `ESTYPE_EXCLUDED` cites `class` (ECSON section 5.4), which entered ECSON 0.2.0 after commit `32d7af2`, used as the frozen copy of `@ecson/core`. The ESType spec does not say which ECSON version it refers to.
+- Interpretation: compilation of all types; conversion of `error`, BSON (`binary`, `oid`, `numberDecimal`, `timestamp`), References (`rel`) and application types only with a codec that knows them (`CONVERT_UNSUPPORTED` otherwise). The conformance declaration lists the types converted by the default codec.
+- Proposal: section 5.2 cites the ECSON version (or "ECSON 0.2.x").
+- Note (2026-11-27): the frozen copy became `c94d306`, which already has `$error` and `$class`. The conformance runner loads the BSON, References and Error sets, and the vectors in `convert-extension-*.json` run. The question of the referenced version remains open.
+- **Status:** resolved by the spec on 2026-11-27 (section 5.2 cites ECSON `0.2.x`). The frozen copy `c94d306` is from the 0.2 line.
 
-## 11. Formas plain que perdem informação
+## 11. Plain forms that lose information
 
-- Arquivo: `spec/sections/04-conversion.md`; ECSON seção 5.3.
-- Problema: algumas formas em JSON puro não recuperam o valor: `symbol` registrado e único têm a mesma forma (a string), `bytes` perde o tipo do array (`Float32Array` vira Base64), `binary` perde o subtipo.
-- Interpretação: `symbol` vira símbolo único com a descrição; `bytes` vira `Uint8Array`; `binary` usa o subtipo `00`. Quem precisa do valor exato usa a forma ECSON.
-- Proposta: nota informativa na seção 4.
-- **Status:** resolvido pela spec em 2026-11-27 (nota "Forms with loss" na seção 4, igual à interpretação).
+- File: `spec/sections/04-conversion.md`; ECSON section 5.3.
+- Problem: some plain JSON forms do not recover the value: registered `symbol` and unique `symbol` have the same form (the string), `bytes` loses the array type (`Float32Array` becomes Base64), `binary` loses the subtype.
+- Interpretation: `symbol` becomes a unique symbol with the description; `bytes` becomes `Uint8Array`; `binary` uses subtype `00`. Whoever needs the exact value uses the ECSON form.
+- Proposal: informative note in section 4.
+- **Status:** resolved by the spec on 2026-11-27 ("Forms with loss" note in section 4, same as the interpretation).
 
-## 12. Forma de relatar `CONVERT_FAIL`
+## 12. How to report `CONVERT_FAIL`
 
-- Arquivo: `spec/sections/04-conversion.md`, `CONVERT_FAIL`.
-- Problema: "reported as not valid against the schema, with the path of the value" não diz o formato do caminho.
-- Interpretação: caminho como lista de chaves e índices (`EstypeError.path`); no plugin do Ajv, JSON Pointer em `instancePath` de um erro com `keyword: "estype"` e `params.rule: "CONVERT_FAIL"`. Nos vetores, `error.path` é um array.
-- Proposta: aceitar qualquer forma que identifique o valor (JSON Pointer recomendado).
-- **Status:** resolvido pela spec em 2026-11-27 (`CONVERT_FAIL`: o caminho SHOULD ser JSON Pointer). `EstypeError.pointer` e `toPointer` dão o JSON Pointer; `path` continua array, e o plugin do Ajv usa JSON Pointer em `instancePath`. Em 2026-11-30 a recomendação virou `CONVERT_PATH_POINTER` e passou a valer também para `CONVERT_MALFORMED_ECSON`; a parte do `EcsonError` é a lacuna do item 16.
+- File: `spec/sections/04-conversion.md`, `CONVERT_FAIL`.
+- Problem: "reported as not valid against the schema, with the path of the value" does not say the format of the path.
+- Interpretation: path as a list of keys and indexes (`EstypeError.path`); in the Ajv plugin, JSON Pointer in `instancePath` of an error with `keyword: "estype"` and `params.rule: "CONVERT_FAIL"`. In the vectors, `error.path` is an array.
+- Proposal: accept any form that identifies the value (JSON Pointer recommended).
+- **Status:** resolved by the spec on 2026-11-27 (`CONVERT_FAIL`: the path SHOULD be a JSON Pointer). `EstypeError.pointer` and `toPointer` give the JSON Pointer; `path` remains an array, and the Ajv plugin uses JSON Pointer in `instancePath`. On 2026-11-30 the recommendation became `CONVERT_PATH_POINTER` and now also applies to `CONVERT_MALFORMED_ECSON`; the `EcsonError` part is the gap in item 16.
 
-## 13. O ramo plain padrão de `rel` aceita a forma ECSON (alta gravidade)
+## 13. The default plain branch of `rel` accepts the ECSON form (high severity)
 
-- Arquivo: `spec/sections/02-compilation.md`, tabela 2.1 e nota "Rationale"; `COMPILE_PLAIN_BRANCH`.
-- Problema: o padrão de `rel` é `{ "type": ["string", "object", "array"] }`, que aceita qualquer objeto, inclusive `{ "$rel": "https://example.com/a" }`. A forma ECSON casa com os dois ramos e o `oneOf` a rejeita: `compile({ "estype": "rel" })` não aceita a forma ECSON de `rel`. Contradiz a nota "the two branches never overlap". Confirmado com Ajv 8.20 (vetores em `conformance/vectors/validate.json` testam só a forma plain com o padrão).
-- Interpretação: a tabela é seguida ao pé da letra (o vetor `definition` de `rel` espera o padrão da spec); a conversão decide pela forma do valor e não é afetada.
-- Proposta: um padrão que exclua objetos com uma única chave `$`, por exemplo `{ "anyOf": [{ "type": ["string", "array"] }, { "type": "object", "anyOf": [{ "required": ["href"] }, { "required": ["collection"] }] }] }` (as formas de objeto do `$rel` sempre têm `href` ou `collection`).
-- **Status:** resolvido pela spec em 2026-11-27 (`COMPILE_PLAIN_BRANCH`: o ramo plain é `allOf` do declarado ou do padrão e de `{ "not": <ramo ECSON> }`; a nota "Rationale" cita o padrão de `rel`). A compilação gera o `allOf`; vetores de `validate.json` aceitam a forma ECSON de `rel` com o padrão.
+- File: `spec/sections/02-compilation.md`, table 2.1 and "Rationale" note; `COMPILE_PLAIN_BRANCH`.
+- Problem: the default of `rel` is `{ "type": ["string", "object", "array"] }`, which accepts any object, including `{ "$rel": "https://example.com/a" }`. The ECSON form matches both branches and the `oneOf` rejects it: `compile({ "estype": "rel" })` does not accept the ECSON form of `rel`. This contradicts the note "the two branches never overlap". Confirmed with Ajv 8.20 (vectors in `conformance/vectors/validate.json` test only the plain form with the default).
+- Interpretation: the table is followed to the letter (the `definition` vector of `rel` expects the spec default); conversion decides by the form of the value and is not affected.
+- Proposal: a default that excludes objects with a single `$` key, for example `{ "anyOf": [{ "type": ["string", "array"] }, { "type": "object", "anyOf": [{ "required": ["href"] }, { "required": ["collection"] }] }] }` (the object forms of `$rel` always have `href` or `collection`).
+- **Status:** resolved by the spec on 2026-11-27 (`COMPILE_PLAIN_BRANCH`: the plain branch is an `allOf` of the declared schema or the default and of `{ "not": <ECSON branch> }`; the "Rationale" note cites the `rel` default). Compilation generates the `allOf`; `validate.json` vectors accept the ECSON form of `rel` with the default.
 
-## 14. Schema declarado sem `type` aceita a forma ECSON
+## 14. Declared schema without `type` accepts the ECSON form
 
-- Arquivo: `spec/sections/02-compilation.md`, `COMPILE_PLAIN_BRANCH`, `COMPILE_REWRITE` e nota "Rationale".
-- Problema: palavras de validação de JSON Schema só se aplicam ao tipo delas. `{ "estype": "bigint", "minimum": 0 }` dá o ramo plain `{ "minimum": 0 }`, que aceita objetos; `{ "estype": "set", "items": { "estype": "date" } }` dá `{ "items": ... }`, que também aceita objetos. Nos dois casos a forma ECSON casa com os dois ramos e o `oneOf` a rejeita. Só o ramo padrão e declarados com `type` (ou com `required` de chaves sem `$`) evitam a sobreposição. A nota "Rationale" só garante a separação para os padrões da tabela 2.1.
-- Interpretação: a compilação segue a spec (o declarado vira o ramo plain sem mudança). Os exemplos dos READMEs declaram `type`. A conversão não é afetada.
-- Proposta (uma delas): (a) quando o declarado não tem `type`, copiar o `type` do padrão de T para o ramo plain; (b) trocar `oneOf` por `anyOf`, já que a escolha do ramo na conversão é feita pela forma do valor; (c) exigir `type` no declarado (falha de compilação sem ele). A opção (b) também resolve o item 13.
-- **Status:** resolvido pela spec em 2026-11-27, pela mesma mudança do item 13 (a exclusão vale para qualquer declarado, com ou sem `type`). Vetores de `validate.json` cobrem `{ "estype": "bigint", "minimum": 0 }` e `{ "estype": "set", "items": ... }` com a forma ECSON. Um declarado sem `type` continua aceitando outros objetos na forma plain, como manda o JSON Schema.
+- File: `spec/sections/02-compilation.md`, `COMPILE_PLAIN_BRANCH`, `COMPILE_REWRITE` and "Rationale" note.
+- Problem: JSON Schema validation keywords only apply to their own type. `{ "estype": "bigint", "minimum": 0 }` gives the plain branch `{ "minimum": 0 }`, which accepts objects; `{ "estype": "set", "items": { "estype": "date" } }` gives `{ "items": ... }`, which also accepts objects. In both cases the ECSON form matches both branches and the `oneOf` rejects it. Only the default branch and declared schemas with `type` (or with `required` of keys without `$`) avoid the overlap. The "Rationale" note only guarantees the separation for the defaults in table 2.1.
+- Interpretation: compilation follows the spec (the declared schema becomes the plain branch unchanged). The README examples declare `type`. Conversion is not affected.
+- Proposal (one of them): (a) when the declared schema has no `type`, copy the `type` of the default of T to the plain branch; (b) replace `oneOf` with `anyOf`, since the choice of branch in conversion is made by the form of the value; (c) require `type` in the declared schema (compilation fails without it). Option (b) also resolves item 13.
+- **Status:** resolved by the spec on 2026-11-27, by the same change as item 13 (the exclusion applies to any declared schema, with or without `type`). `validate.json` vectors cover `{ "estype": "bigint", "minimum": 0 }` and `{ "estype": "set", "items": ... }` with the ECSON form. A declared schema without `type` still accepts other objects in the plain form, as JSON Schema dictates.
 
-## 15. Caminho e classe do erro de forma ECSON malformada (`CONVERT_MALFORMED_ECSON`)
+## 15. Path and class of the malformed ECSON form error (`CONVERT_MALFORMED_ECSON`)
 
-- Arquivo: `spec/sections/04-conversion.md`, `CONVERT_MALFORMED_ECSON`, `CONVERT_FORM_PER_FIELD`; ECSON `TYPEDEF_VALIDATE`.
-- Problema: (a) "with the path of the value" e o exemplo (`TYPEDEF_VALIDATE` em `/createdAt`) apontam para o valor; o decodificador do ECSON relata o `TYPEDEF_VALIDATE` no nó da forma serializada que falhou (`["createdAt", "$date"]`, ou `["v", "$set", 0, "$date"]` para um valor tipado malformado dentro de um `$set`). A spec não diz se o caminho de dentro da forma pode ou deve aparecer. (b) Outras falhas do ECSON ao decodificar a forma (`ESCAPE_DESERIALIZE` numa colisão de chaves dentro de um `$set`, `DEPTH_LIMIT`, `UNKNOWN_ERROR_MODE`) não são `TYPEDEF_VALIDATE`.
-- Interpretação: (a) o caminho é o do valor, exatamente (`["createdAt"]`), como no exemplo; o erro original do ECSON, com o caminho de dentro da forma, fica em `cause`. Nos vetores, `error.path` é o do valor. O erro é um `EcsonError` com `code` `TYPEDEF_VALIDATE` e `rule` do ECSON (`TYPE_DATE_READ`); no plugin do Ajv, erro `keyword: "estype"` com `params.rule: "TYPEDEF_VALIDATE"` e `params.ecsonRule`. A forma em JSON puro que o ECSON rejeita continua `CONVERT_FAIL`. (b) Qualquer `EcsonError` ao decodificar a forma ECSON sai como `EcsonError` com o código original e o caminho do valor (`packages/convert/src/value.ts`, `decode`).
-- Proposta: dizer que o caminho é o do valor e que uma implementação pode anexar o caminho de dentro da forma como informação adicional; dizer se outras falhas do ECSON seguem a mesma regra.
-- **Status:** resolvido pela spec em 2026-11-27 (`CONVERT_MALFORMED_ECSON`: caminho do valor; o caminho de dentro da forma MAY ser anexado como informação extra, o que a implementação faz em `cause`). A parte (b) segue a interpretação.
+- File: `spec/sections/04-conversion.md`, `CONVERT_MALFORMED_ECSON`, `CONVERT_FORM_PER_FIELD`; ECSON `TYPEDEF_VALIDATE`.
+- Problem: (a) "with the path of the value" and the example (`TYPEDEF_VALIDATE` at `/createdAt`) point to the value; the ECSON decoder reports `TYPEDEF_VALIDATE` at the node of the serialized form that failed (`["createdAt", "$date"]`, or `["v", "$set", 0, "$date"]` for a malformed typed value inside a `$set`). The spec does not say whether the path inside the form can or must appear. (b) Other ECSON failures when decoding the form (`ESCAPE_DESERIALIZE` on a key collision inside a `$set`, `DEPTH_LIMIT`, `UNKNOWN_ERROR_MODE`) are not `TYPEDEF_VALIDATE`.
+- Interpretation: (a) the path is the one of the value, exactly (`["createdAt"]`), as in the example; the original ECSON error, with the path inside the form, stays in `cause`. In the vectors, `error.path` is the one of the value. The error is an `EcsonError` with `code` `TYPEDEF_VALIDATE` and `rule` from ECSON (`TYPE_DATE_READ`); in the Ajv plugin, an error `keyword: "estype"` with `params.rule: "TYPEDEF_VALIDATE"` and `params.ecsonRule`. The plain JSON form that ECSON rejects remains `CONVERT_FAIL`. (b) Any `EcsonError` when decoding the ECSON form comes out as an `EcsonError` with the original code and the path of the value (`packages/convert/src/value.ts`, `decode`).
+- Proposal: say that the path is the one of the value and that an implementation may attach the path inside the form as additional information; say whether other ECSON failures follow the same rule.
+- **Status:** resolved by the spec on 2026-11-27 (`CONVERT_MALFORMED_ECSON`: path of the value; the path inside the form MAY be attached as extra information, which the implementation does in `cause`). Part (b) follows the interpretation.
 
-## 16. JSON Pointer no erro de forma ECSON malformada (`CONVERT_PATH_POINTER`, lacuna SHOULD)
+## 16. JSON Pointer in the malformed ECSON form error (`CONVERT_PATH_POINTER`, SHOULD gap)
 
-- Arquivo: `spec/sections/04-conversion.md`, `CONVERT_PATH_POINTER` (revisão de 2026-11-30).
-- Problema: a regra recomenda JSON Pointer para o caminho de `CONVERT_FAIL` e de `CONVERT_MALFORMED_ECSON`. O `CONVERT_FAIL` é um `EstypeError`, que tem `pointer`. O `CONVERT_MALFORMED_ECSON` é o `EcsonError` do `@ecson/core` (decisão de 2026-11-27, `docs/decisions.md`), que só tem `path` em array; o ESType não deve acrescentar propriedades a uma classe de outro pacote.
-- Situação: o `@estype/ajv` atende (o `instancePath` é JSON Pointer para os dois códigos, com teste). O `@estype/convert` atende só no `CONVERT_FAIL`; no `TYPEDEF_VALIDATE`, quem precisa do JSON Pointer usa `toPointer(error.path)`. Os vetores dão `error.pointer` só nos casos de `CONVERT_FAIL`.
-- Proposta: o `@ecson/core` dar ao `EcsonError` um `pointer` (JSON Pointer do `path`), como o `EstypeError`. Depende da lib do ECSON; nada muda no ESType quando isso entrar, além de vetores com `error.pointer` nos casos de `TYPEDEF_VALIDATE`.
-- **Status:** aberto (depende do `@ecson/core`).
+- File: `spec/sections/04-conversion.md`, `CONVERT_PATH_POINTER` (revision of 2026-11-30).
+- Problem: the rule recommends JSON Pointer for the path of `CONVERT_FAIL` and of `CONVERT_MALFORMED_ECSON`. `CONVERT_FAIL` is an `EstypeError`, which has `pointer`. `CONVERT_MALFORMED_ECSON` is the `EcsonError` of `@ecson/core` (decision of 2026-11-27, `docs/decisions.md`), which only has an array `path`; ESType must not add properties to a class of another package.
+- Situation: `@estype/ajv` complies (the `instancePath` is a JSON Pointer for both codes, with a test). `@estype/convert` complies only for `CONVERT_FAIL`; for `TYPEDEF_VALIDATE`, whoever needs the JSON Pointer uses `toPointer(error.path)`. The vectors give `error.pointer` only in `CONVERT_FAIL` cases.
+- Proposal: `@ecson/core` gives `EcsonError` a `pointer` (JSON Pointer of the `path`), like `EstypeError`. Depends on the ECSON lib; nothing changes in ESType when that lands, besides vectors with `error.pointer` in the `TYPEDEF_VALIDATE` cases.
+- **Status:** open (depends on `@ecson/core`).
