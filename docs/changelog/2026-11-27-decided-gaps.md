@@ -1,6 +1,6 @@
 # 2026-11-27: gaps decided by the author
 
-Builder agent session, requested by the coordinator ("Backlog das specs Lingo Data"), after the author decided the gaps of `docs/spec-issues.md` in the spec (main `308c9f2`). Branch `spec-gaps-2026-11-27` (from `main` `308c9f2`), worktree `~/repos/lingodata/.worktrees/estype-spec-gaps`, not integrated. Spec not changed.
+Builder agent session, requested by the coordinator ("Lingo Data specs backlog"), after the author decided the gaps of `docs/spec-issues.md` in the spec (main `308c9f2`). Branch `spec-gaps-2026-11-27` (from `main` `308c9f2`), worktree `~/repos/lingodata/.worktrees/estype-spec-gaps`, not integrated. Spec not changed.
 
 ## New or changed rules
 
