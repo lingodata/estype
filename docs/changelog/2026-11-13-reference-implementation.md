@@ -10,7 +10,7 @@ Sessão do agente construtor, a pedido do coordenador ("Backlog das specs Lingo 
   - `@estype/ajv`: plugin (`estype(ajv)`) e `validateAndConvert`.
 - Conformidade: 10 arquivos de vetores, 530 casos (514 passam, 16 pulados por precisarem dos conjuntos BSON, References e Error), 15/15 regras testáveis cobertas, 2 não testáveis (`SPEC_SEMVER`, `CONFORMANCE_DECLARE`). Executor em `scripts/conformance.ts`, adaptado do ECSON, com a extensão `error.path`.
 - Testes unitários: 82, em Bun e Node 24.
-- Documentos: `docs/plans/2026-11-13-implementacao-de-referencia.md`, `docs/decisions.md`, `docs/spec-issues.md` (14 itens), READMEs dos pacotes com exemplos conferidos por execução.
+- Documentos: `docs/plans/2026-11-13-reference-implementation.md`, `docs/decisions.md`, `docs/spec-issues.md` (14 itens), READMEs dos pacotes com exemplos conferidos por execução.
 
 ## Decisões principais
 
