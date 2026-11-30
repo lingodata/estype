@@ -14,7 +14,7 @@
     "conformance": "bun --conditions=@estype/source scripts/conformance.ts",
     "conformance:node": "node --conditions=@estype/source scripts/conformance.ts",
     "link-local": "sh scripts/link-local.sh",
-    "verify": "bun scripts/release.ts verify"
+    "verify": "bun scripts/release.ts verify --all"
   },
   "devDependencies": {
     "@ecson/bson": "^0.1.0",
