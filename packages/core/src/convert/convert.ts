@@ -17,7 +17,7 @@ import {
   type SchemaIndex,
   type SchemaLocation,
   type SchemaObject,
-} from '@estype/core';
+} from '../index.ts';
 import { convertValue, isEcsonForm, isJsonValue, type EcsonCodec } from './value.ts';
 
 /**

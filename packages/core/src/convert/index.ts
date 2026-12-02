@@ -1,16 +1,16 @@
 /**
- * @estype/convert: conversion of `estype` fields to native values (ESType
+ * @estype/core/convert: conversion of `estype` fields to native values (ESType
  * 0.1.0, section 4), from the ECSON form and from the plain JSON form, with
- * `@ecson/core`. See the package README for the API guide.
+ * `@ecson/core` (peer dependency). See the package README for the API guide.
  *
  * @packageDocumentation
  */
-import { ES_TYPES, SPEC_VERSION, type Conformance } from '@estype/core';
+import { ES_TYPES, SPEC_VERSION, type Conformance } from '../index.ts';
 
-export { EstypeError, toPointer } from '@estype/core';
+export { EstypeError, toPointer } from '../index.ts';
 // The consumer's copy (peer dependency): a malformed ECSON form fails with this class (`CONVERT_MALFORMED_ECSON`).
 export { EcsonError } from '@ecson/core';
-export type { EstypeErrorCode, Path, Schema, SchemaObject } from '@estype/core';
+export type { EstypeErrorCode, Path, Schema, SchemaObject } from '../index.ts';
 export { convertValue, defaultCodec, isEcsonForm, isJsonValue } from './value.ts';
 export type { ConvertValueOptions, EcsonCodec } from './value.ts';
 export { convert, createConverter } from './convert.ts';
@@ -20,7 +20,7 @@ export type { ConvertOptions, Converter, ValidateHook } from './convert.ts';
 export const CORE_CONVERT_TYPES: readonly string[] = Object.freeze(ES_TYPES.filter((t) => !['binary', 'error', 'oid', 'numberDecimal', 'timestamp', 'rel'].includes(t)));
 
 /**
- * `CONFORMANCE_DECLARE`: `@estype/core` with `@estype/convert` meets
+ * `CONFORMANCE_DECLARE`: `@estype/core` with this subpath meets
  * Converter for the ES types of the core type set of ECSON; BSON, References,
  * `error` and application types convert when the codec knows them.
  */

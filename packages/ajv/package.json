@@ -48,8 +48,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@estype/core": "workspace:^",
-    "@estype/convert": "workspace:^"
+    "@estype/core": "workspace:^"
   },
   "peerDependencies": {
     "ajv": "^8.17.0"

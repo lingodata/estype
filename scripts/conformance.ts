@@ -125,15 +125,15 @@ type Outcome = { status: 'pass' } | { status: 'fail'; reason: string } | { statu
 
 type ConvertFn = (schema: unknown, value: unknown, options?: { codec?: ConvertCodec }) => unknown;
 let convertFn: ConvertFn | undefined;
-let convertSkip = '@estype/convert not loaded';
+let convertSkip = '@estype/core/convert not loaded';
 
 async function loadConvert(): Promise<void> {
   try {
-    const m = (await import('@estype/convert' as string)) as { convert?: ConvertFn };
-    if (typeof m.convert !== 'function') throw new Error('@estype/convert does not export convert');
+    const m = (await import('@estype/core/convert' as string)) as { convert?: ConvertFn };
+    if (typeof m.convert !== 'function') throw new Error('@estype/core/convert does not export convert');
     convertFn = m.convert;
   } catch (error) {
-    convertSkip = `@estype/convert not available: ${(error as Error).message.split('\n')[0]}`;
+    convertSkip = `@estype/core/convert not available: ${(error as Error).message.split('\n')[0]}`;
   }
 }
 
@@ -224,7 +224,7 @@ function runCase(c: Case, ext: Record<string, HostExtension>, codec: ConvertCode
       if (pointer !== c.error.pointer) return { status: 'fail', reason: `error pointer: expected ${JSON.stringify(c.error.pointer)}, got ${safeJson(pointer)}` };
     }
     if (c.error.formPath !== undefined) {
-      // @estype/convert reports the path inside the ECSON form as the path of the ECSON error in `cause`.
+      // @estype/core/convert reports the path inside the ECSON form as the path of the ECSON error in `cause`.
       const formPath = (err.cause as { path?: unknown } | undefined)?.path;
       const d = jsonDiff(formPath, c.error.formPath);
       if (d) return { status: 'fail', reason: `error formPath: ${d}` };

@@ -1,5 +1,5 @@
 import { EcsonError, UnknownTag, decode as ecsonDecode, encode as ecsonEncode, type JsonValue } from '@ecson/core';
-import { EstypeError, isObject, tagOf, type Path } from '@estype/core';
+import { EstypeError, isObject, tagOf, type Path } from '../index.ts';
 
 /** What the conversion needs from an ECSON codec; `createCodec()` of `@ecson/core` fits. */
 export interface EcsonCodec {

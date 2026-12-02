@@ -6,7 +6,7 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "bun run --filter '@estype/core' build && bun run --filter '@estype/convert' build && bun run --filter '@estype/ajv' build",
+    "build": "bun run --filter '@estype/core' build && bun run --filter '@estype/ajv' build",
     "typecheck": "tsc -p tsconfig.json && bun run --filter '@estype/*' typecheck",
     "test": "bun run test:bun && bun run test:node",
     "test:bun": "bun test --conditions=@estype/source packages",

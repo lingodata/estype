@@ -18,7 +18,7 @@ import {
   vocabularyMetaSchema,
   type Schema,
 } from '@estype/core';
-import { EcsonError, createConverter, type Converter, type EcsonCodec } from '@estype/convert';
+import { EcsonError, createConverter, type Converter, type EcsonCodec } from '@estype/core/convert';
 import type * as AjvCoreModule from 'ajv/dist/core.js';
 import type { AnySchema, ErrorObject, ValidateFunction } from 'ajv/dist/core.js';
 

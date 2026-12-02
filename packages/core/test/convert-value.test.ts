@@ -1,7 +1,7 @@
 import { EcsonError, OpaqueTemporal, UnknownTag, createCodec, defineType } from '@ecson/core';
 import { EstypeError } from '@estype/core';
 import { assert, harness } from '../../../test-support/harness.ts';
-import { convertValue } from '../src/index.ts';
+import { convertValue } from '../src/convert/index.ts';
 
 const { describe, test } = harness(import.meta.url);
 

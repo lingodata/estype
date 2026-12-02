@@ -1,6 +1,6 @@
 import { EstypeError, compile, definitionRef } from '@estype/core';
 import { assert, harness } from '../../../test-support/harness.ts';
-import { EcsonError, conformance, convert, createConverter } from '../src/index.ts';
+import { EcsonError, conformance, convert, createConverter } from '../src/convert/index.ts';
 
 const { describe, test } = harness(import.meta.url);
 
