@@ -4,10 +4,8 @@
     "": {
       "name": "estype-monorepo",
       "devDependencies": {
-        "@ecson/bson": "^0.1.0",
-        "@ecson/core": "^0.1.0",
-        "@ecson/error": "^0.1.0",
-        "@ecson/references": "^0.1.0",
+        "@ecson/bson": "^0.2.0",
+        "@ecson/core": "^0.2.0",
         "@types/node": "24",
         "ajv": "^8.20.0",
         "typescript": "7",
@@ -15,9 +13,8 @@
     },
     "packages/ajv": {
       "name": "@estype/ajv",
-      "version": "0.1.1",
+      "version": "0.2.0",
       "dependencies": {
-        "@estype/convert": "workspace:^",
         "@estype/core": "workspace:^",
       },
       "devDependencies": {
@@ -27,33 +24,20 @@
         "ajv": "^8.17.0",
       },
     },
-    "packages/convert": {
-      "name": "@estype/convert",
-      "version": "0.1.1",
-      "dependencies": {
-        "@estype/core": "workspace:^",
-      },
-      "peerDependencies": {
-        "@ecson/core": "^0.1.0",
-      },
-    },
     "packages/core": {
       "name": "@estype/core",
-      "version": "0.1.1",
+      "version": "0.2.0",
+      "peerDependencies": {
+        "@ecson/core": "^0.2.0",
+      },
     },
   },
   "packages": {
-    "@ecson/bson": ["@ecson/bson@0.1.0", "", { "dependencies": { "@ecson/core": "^0.1.0" } }, "sha512-SC5q8YRKuiGZm7XVhu37NLxqc8H+uudPwwJ7PxrpbYhv+kmrLJ4q75BfWiuXZlXs6E4o/efMKpsDHIeHGN5FTQ=="],
+    "@ecson/bson": ["@ecson/bson@0.2.0", "", { "dependencies": { "@ecson/core": "^0.2.0" } }, "sha512-TW/B+ZvSwTT30z0LUp88LvI7JoGNZ85Jc5HUxGN05pwA9yJLZoOH62RE5boF3FIx2IIENdptwj6f7ZJiTD++PQ=="],
 
-    "@ecson/core": ["@ecson/core@0.1.0", "", {}, "sha512-wuCCzMKdFa8PX8bpSfEIRwSOjbREH8FDS9Doa/W2vlk+AwEMJE1ubVYbnpzXzmZTU6OZb6MCDet5pkHZOkWJZA=="],
-
-    "@ecson/error": ["@ecson/error@0.1.0", "", { "dependencies": { "@ecson/core": "^0.1.0" } }, "sha512-GtqnP/Yt4c5eH+3gL0Xtd8qQYaHtB57HGQ6PPDY0Uaa2zsbNc3uhN6DHXwGNqp1uRwxdK3fMbfEZWkyoOmJHtQ=="],
-
-    "@ecson/references": ["@ecson/references@0.1.0", "", { "dependencies": { "@ecson/core": "^0.1.0" } }, "sha512-2BbbveXkV93Pwf+a1kU3+QLDefNnq5GOmUGNU497ZJue+790HWw4T2aaNkyRSEwSX8dTVmyq1d9wBLUy6TEhGw=="],
+    "@ecson/core": ["@ecson/core@0.2.0", "", {}, "sha512-a1npPdPZSM9XH47YnhaWOzts8P0VVDWnMikPpxe0/5w+TtkQaqkPVXPiK/riADVvQ6Dldjf0lK6olv3rp7aDXA=="],
 
     "@estype/ajv": ["@estype/ajv@workspace:packages/ajv"],
-
-    "@estype/convert": ["@estype/convert@workspace:packages/convert"],
 
     "@estype/core": ["@estype/core@workspace:packages/core"],
 
