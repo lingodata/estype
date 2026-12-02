@@ -20,8 +20,8 @@
     "verify": "bun scripts/release.ts verify --all"
   },
   "devDependencies": {
-    "@ecson/bson": "^0.1.0",
-    "@ecson/core": "^0.1.0",
+    "@ecson/bson": "^0.2.0",
+    "@ecson/core": "^0.2.0",
     "@types/node": "24",
     "ajv": "^8.20.0",
     "typescript": "7"

@@ -1,6 +1,6 @@
 {
   "name": "@estype/core",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "ESType reference implementation: estype keyword validation, schema compilation, vocabulary meta-schema, definitions document, conversion to native values and reading ECSON or JSON with a schema",
   "keywords": [
     "estype",
@@ -60,6 +60,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
-    "@ecson/core": "^0.1.0"
+    "@ecson/core": "^0.2.0"
   }
 }
