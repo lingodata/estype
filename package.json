@@ -13,14 +13,14 @@
     "test:node": "node --conditions=@estype/source --test 'packages/*/test/**/*.test.ts'",
     "conformance": "bun --conditions=@estype/source scripts/conformance.ts",
     "conformance:node": "node --conditions=@estype/source scripts/conformance.ts",
+    "conformance:read": "bun --conditions=@estype/source scripts/conformance-read.ts",
+    "conformance:read:node": "node --conditions=@estype/source scripts/conformance-read.ts",
     "link-local": "sh scripts/link-local.sh",
     "verify": "bun scripts/release.ts verify --all"
   },
   "devDependencies": {
     "@ecson/bson": "^0.1.0",
     "@ecson/core": "^0.1.0",
-    "@ecson/error": "^0.1.0",
-    "@ecson/references": "^0.1.0",
     "@types/node": "24",
     "ajv": "^8.20.0",
     "typescript": "7"
@@ -36,7 +36,8 @@
       "build",
       "typecheck",
       "test",
-      "conformance"
+      "conformance",
+      "conformance:read"
     ]
   }
 }

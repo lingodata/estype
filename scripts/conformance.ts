@@ -77,10 +77,11 @@ const newAjv = () => new Ajv2020({ strict: false, validateFormats: false, logger
 // --- type sets -------------------------------------------------------------------
 
 /**
- * Type sets that files may declare (`typeSets`): `@ecson/bson`, `@ecson/references` and
- * `@ecson/error` (scripts/conformance/sets.ts). The cases of a file run with a codec made by
+ * Type sets that files may declare (`typeSets`): `@ecson/bson`, and the References and Error sets
+ * of `@ecson/core` (scripts/conformance/sets.ts). The cases of a file run with a codec made by
  * `createCodec({ types })` of `@ecson/core` with the declared sets, passed as `options.codec` to
- * `convert`. A set that does not load skips its files with the reason.
+ * `convert`. Since `@ecson/core` 0.2.0 every codec, the default one included, also has References
+ * and Error; no vector depends on their absence. A set that does not load skips its files with the reason.
  */
 type ConvertCodec = ReturnType<typeof createCodec>;
 

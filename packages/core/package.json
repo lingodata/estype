@@ -1,7 +1,7 @@
 {
   "name": "@estype/core",
   "version": "0.1.2",
-  "description": "ESType reference implementation: estype keyword validation, schema compilation, vocabulary meta-schema, definitions document and conversion to native values",
+  "description": "ESType reference implementation: estype keyword validation, schema compilation, vocabulary meta-schema, definitions document, conversion to native values and reading ECSON or JSON with a schema",
   "keywords": [
     "estype",
     "json-schema",
@@ -35,6 +35,11 @@
       "@estype/source": "./src/convert/index.ts",
       "types": "./dist/convert/index.d.ts",
       "default": "./dist/convert/index.js"
+    },
+    "./read": {
+      "@estype/source": "./src/read/index.ts",
+      "types": "./dist/read/index.d.ts",
+      "default": "./dist/read/index.js"
     },
     "./package.json": "./package.json"
   },

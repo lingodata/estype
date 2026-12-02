@@ -12,7 +12,10 @@ export interface LoadedSet {
   ext: Record<string, HostExtension>;
 }
 
-/** Loads `@ecson/bson`, `@ecson/references` and `@ecson/error`; a set that fails to load is the reason to skip its files. */
+/**
+ * Loads `@ecson/bson` and the References and Error sets of `@ecson/core` (on by default in its codecs since 0.2.0);
+ * a set that fails to load is the reason to skip its files.
+ */
 export async function loadSets(): Promise<Record<string, LoadedSet | string>> {
   const out: Record<string, LoadedSet | string> = {};
   try {
@@ -53,8 +56,8 @@ export async function loadSets(): Promise<Record<string, LoadedSet | string>> {
     out.bson = `@ecson/bson not available: ${(error as Error).message}`;
   }
   try {
-    const m = (await import('@ecson/references' as string)) as Record<string, any>;
-    if (!m.references) throw new Error('@ecson/references does not export references');
+    const m = (await import('@ecson/core' as string)) as Record<string, any>;
+    if (!m.references) throw new Error('@ecson/core does not export references');
     out.references = {
       set: m.references,
       ext: {
@@ -65,14 +68,14 @@ export async function loadSets(): Promise<Record<string, LoadedSet | string>> {
       },
     };
   } catch (error) {
-    out.references = `@ecson/references not available: ${(error as Error).message}`;
+    out.references = `References set of @ecson/core not available: ${(error as Error).message}`;
   }
   try {
-    const m = (await import('@ecson/error' as string)) as Record<string, any>;
-    if (!m.error) throw new Error('@ecson/error does not export error');
+    const m = (await import('@ecson/core' as string)) as Record<string, any>;
+    if (!m.error) throw new Error('@ecson/core does not export error');
     out.error = { set: m.error, ext: { error: errorExtension(() => allExt) } };
   } catch (error) {
-    out.error = `@ecson/error not available: ${(error as Error).message}`;
+    out.error = `Error set of @ecson/core not available: ${(error as Error).message}`;
   }
   // Nested descriptions inside extension descriptions (the cause of an error).
   const allExt: Record<string, HostExtension> = {};
@@ -127,7 +130,7 @@ function errorExtension(nested: () => Record<string, HostExtension>): HostExtens
 
 const isJsonContainer = (v: object): boolean => Array.isArray(v) || [Object.prototype, null].includes(Object.getPrototypeOf(v));
 
-function jsonEqual(a: unknown, b: unknown): boolean {
+export function jsonEqual(a: unknown, b: unknown): boolean {
   if (typeof a === 'number' && typeof b === 'number') return Object.is(a, b);
   if (a === b) return true;
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return false;
@@ -137,7 +140,7 @@ function jsonEqual(a: unknown, b: unknown): boolean {
   return ka.length === kb.length && ka.every((k, i) => k === kb[i] && jsonEqual((a as Obj)[k], (b as Obj)[k]));
 }
 
-function safeJson(v: unknown): string {
+export function safeJson(v: unknown): string {
   try {
     return JSON.stringify(v, (_k, x) => (typeof x === 'bigint' ? `${x}n` : x));
   } catch {
