@@ -1,4 +1,5 @@
 import { EstypeError, compile, definitionRef } from '@estype/core';
+import { Rel } from '@ecson/core';
 import { assert, harness } from '../../../test-support/harness.ts';
 import { EcsonError, conformance, convert, createConverter } from '../src/convert/index.ts';
 
@@ -235,6 +236,22 @@ describe('convert', () => {
     assert.equal(conformance.level, 'Converter');
     assert.ok(conformance.types.includes('date'));
     assert.ok(!conformance.types.includes('oid'));
+    // The default codec of @ecson/core has the References and Error sets.
+    assert.ok(conformance.types.includes('rel') && conformance.types.includes('error'));
+  });
+
+  test('rel and error convert with the default codec (References and Error sets of @ecson/core)', () => {
+    const schema = { properties: { r: { estype: 'rel' }, e: { estype: 'error' } } };
+    for (const input of [
+      { r: 'https://example.com/users/1', e: { name: 'TypeError', message: 'bad' } },
+      { r: { $rel: 'https://example.com/users/1' }, e: { $error: { name: 'TypeError', message: 'bad' } } },
+    ]) {
+      const out = convert(schema, input) as { r: Rel; e: Error };
+      assert.ok(out.r instanceof Rel);
+      assert.equal(out.r.value, 'https://example.com/users/1');
+      assert.ok(out.e instanceof TypeError);
+      assert.equal(out.e.message, 'bad');
+    }
   });
 
   test('values already native (read by an ECSON decoder) are checked against the type', () => {
