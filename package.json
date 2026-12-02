@@ -11,6 +11,7 @@
     "test": "bun run test:bun && bun run test:node",
     "test:bun": "bun test --conditions=@estype/source packages",
     "test:node": "node --conditions=@estype/source --test 'packages/*/test/**/*.test.ts'",
+    "test:deno": "deno test -A --no-check --conditions=@estype/source packages",
     "conformance": "bun --conditions=@estype/source scripts/conformance.ts",
     "conformance:node": "node --conditions=@estype/source scripts/conformance.ts",
     "conformance:read": "bun --conditions=@estype/source scripts/conformance-read.ts",
