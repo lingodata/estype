@@ -70,7 +70,7 @@ Reported as **not testable** by the coverage report, never as failures:
 
 ## 5. Type sets (`typeSets`)
 
-The ECSON core converts only its core types. Conversion of other ES types needs ECSON type sets, so the vectors that use them live in separate files with `typeSets`, and a runner that does not have the sets skips the file and reports it. The TypeScript runner loads `@ecson/bson`, `@ecson/references` and `@ecson/error` and converts these files with a codec that knows the declared sets (`createCodec({ types })`, passed as the `codec` option).
+An ECSON implementation with only the core type set converts only the core types. Conversion of other ES types needs ECSON type sets, so the vectors that use them live in separate files with `typeSets`, and a runner that does not have the sets skips the file and reports it. The TypeScript runner loads `@ecson/bson` and the References and Error sets of `@ecson/core`, and converts these files with a codec that knows the declared sets (`createCodec({ types })`, passed as the `codec` option). Since `@ecson/core` 0.2.0, every codec of the reference implementation, the default one included, also has References and Error; no vector depends on their absence.
 
 - `bson`: `oid`, `numberDecimal`, `timestamp`, `binary`. Descriptions: `bson.objectId`, `bson.decimal128`, `bson.timestamp`, `bson.binary` (ECSON README, section 4).
 - `references`: `rel`. Description: `{ "type": "rel", "value": <JSON> }`.
@@ -85,5 +85,7 @@ bun run conformance        # Bun
 npm run conformance:node   # Node 24 (npm uses the Node pinned by Volta; `bun run` may pick another node from PATH)
 bun run conformance --write   # also writes conformance/coverage.md
 ```
+
+The vectors of `@estype/core/read` (section 4 through an ECSON reader, `CONVERT_ECSON_WITH_SCHEMA`) are in [`read/`](read/README.md), with their own runner (`bun run conformance:read`) and report (`read/coverage.md`).
 
 The runner is `scripts/conformance.ts` (the host value description language is in `scripts/conformance/host.ts`, copied from the ECSON reference implementation; the descriptions of the type sets are in `scripts/conformance/sets.ts`, adapted from the ECSON runner). It prints failures, skip reasons and the coverage report, and exits with a non-zero code when a case fails. `conformance/coverage.md` is generated: do not edit by hand.

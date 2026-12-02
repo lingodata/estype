@@ -10,7 +10,7 @@ Runtime-independent TypeScript, tested on Node 24 and Bun with Ajv 8.20. ESM onl
 npm install @estype/ajv ajv @ecson/core
 ```
 
-`ajv` (`^8.17.0`) is a peer dependency, and so is `@ecson/core`, because of `@estype/convert`. `@estype/core` and `@estype/convert` come along.
+`ajv` (`^8.17.0`) is a peer dependency, and so is `@ecson/core` (`^0.2.0`), because of the conversion (`@estype/core/convert`). `@estype/core` comes along.
 
 ## Usage
 
@@ -83,7 +83,7 @@ validateAndConvert(ajv, schema, { at: { $date: 'yesterday' } });
 // { valid: false, errors: [{ instancePath: '/at', keyword: 'estype', params: { rule: 'TYPEDEF_VALIDATE', ecsonRule: 'TYPE_DATE_READ' }, ... }] }
 ```
 
-`schema` can be an object or a key/`$id` already registered in Ajv. `anyOf`, `oneOf`, `if` and `contains` are decided by Ajv itself. `codec` option: an ECSON codec with other types (BSON, References, application types), as in `@estype/convert`. Synchronous schemas only. `instancePath` is the path of the value as a JSON Pointer in both cases (`CONVERT_PATH_POINTER`). `CONVERT_UNSUPPORTED` (a type the codec does not know) and `REF_UNRESOLVED` are thrown, they do not become a validation error.
+`schema` can be an object or a key/`$id` already registered in Ajv. `anyOf`, `oneOf`, `if` and `contains` are decided by Ajv itself. `codec` option: an ECSON codec with other types (BSON, application types), as in `@estype/core/convert`. Synchronous schemas only. `instancePath` is the path of the value as a JSON Pointer in both cases (`CONVERT_PATH_POINTER`). `CONVERT_UNSUPPORTED` (a type the codec does not know) and `REF_UNRESOLVED` are thrown, they do not become a validation error.
 
 ## Plugin options
 
