@@ -66,3 +66,9 @@ Builder record (2026-11-13). Spec issues are kept in `docs/spec-issues.md`.
 - The package is published with `dist/`, `README.md` and `LICENSE`. Without `src/`, the source maps (`sourceMap`, `declarationMap`) would point to missing files, so the publication build does not generate them.
 - Publication through the workflow `.github/workflows/release.yml` (trusted publishing through OIDC, without a token; only the first publication, 0.1.0, used an `NPM_TOKEN` token), which skips versions already published and leaves out packages whose dependencies from other repositories are not on npm yet. First publication in phases: ECSON (core, bson, references, error), ESType, ECSON (schema), UnQuery.
 - `@ecson/core` remains a peer of `@estype/convert`, now `^0.1.0`.
+
+## Spec versions (2026-12-13)
+
+- Versioning reading, shared with the other LingoData specs: `SPEC_SEMVER` allows anything to change in `0.x` and says nothing more, so a new or removed rule, a changed requirement or a change of behavior raises the minor version, and a change of notes, examples or wording only, the patch version. The baseline is the version in the initial commit of 2026-11-30, 0.1.0.
+- Change record: each new version adds a subsection to a last section "Changes" of the spec (section 6 when it first appears), listing by rule code what was added, removed, changed or only clarified, and every rule added from then on carries `since` with its first version (a key the site renders next to the requirement).
+- The spec in `spec/` is unchanged since the initial commit, so it stays at 0.1.0 and no Changes section is added yet; the CRUD Schema extension, HTTP and MCP cite `^0.1.0`, which stays valid; ESType keeps citing ECSON `0.2.x`.
