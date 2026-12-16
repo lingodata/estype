@@ -126,8 +126,22 @@ export interface ValidateAndConvertOptions {
 
 const encodePointer = (pointer: string): string => pointer.split('/').map(encodeURIComponent).join('/');
 
+/** The `$id` of a root without its fragment, as Ajv registers it, or `undefined`. */
+function idKey(root: Schema): string | undefined {
+  if (!isObject(root) || typeof root.$id !== 'string') return undefined;
+  const id = root.$id.split('#')[0] as string;
+  return id === '' ? undefined : id;
+}
+
+/**
+ * Key under which Ajv knows the document of `root`, for the subschemas that
+ * the index places in `DEFAULT_BASE`: the `$id` of the root when the index
+ * could not resolve it (a relative `$id` such as `order`, which Ajv keeps
+ * relative), the key the caller used, or a key registered here for a root
+ * without `$id`.
+ */
 function documentKey(ajv: Internal, state: State, root: Schema, key: string | undefined): string | undefined {
-  if (isObject(root) && typeof root.$id === 'string') return undefined; // the index knows the $id
+  if (isObject(root) && typeof root.$id === 'string') return idKey(root);
   if (key !== undefined) return key;
   if (!isObject(root)) return undefined;
   let anon = state.keys.get(root);
@@ -142,9 +156,18 @@ function documentKey(ajv: Internal, state: State, root: Schema, key: string | un
 function converterFor(ajv: Internal, state: State, root: Schema, key: string | undefined, codec: EcsonCodec | undefined): Converter {
   const cached = codec === undefined && isObject(root) ? state.converters.get(root) : undefined;
   if (cached !== undefined) return cached;
-  const docKey = documentKey(ajv, state, root, key);
+  // A key with a fragment (`<id>#/$defs/u`, `<id>#anchor`) names a subschema
+  // of another document. The converter indexes that document first, so the
+  // subschemas get their place in it and the hook builds references that Ajv
+  // knows (`<id>#/$defs/u/oneOf/0`).
+  const hash = key?.indexOf('#') ?? -1;
+  const documentRef = key !== undefined && hash > 0 ? key.slice(0, hash) : undefined;
+  const parent = documentRef === undefined ? undefined : (ajv.getSchema(documentRef)?.schema as Schema | undefined);
+  const enclosing = parent !== undefined && parent !== root && isObject(parent) ? parent : undefined;
+  const docKey = enclosing === undefined ? documentKey(ajv, state, root, key) : (idKey(enclosing) ?? documentRef);
   const converter = createConverter(root, {
     codec,
+    schemas: enclosing === undefined ? [] : [enclosing],
     load: (uri) => ajv.getSchema(uri)?.schema as Schema | undefined,
     validate(_schema, value, location) {
       if (location === undefined) return undefined;

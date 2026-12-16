@@ -83,7 +83,7 @@ validateAndConvert(ajv, schema, { at: { $date: 'yesterday' } });
 // { valid: false, errors: [{ instancePath: '/at', keyword: 'estype', params: { rule: 'TYPEDEF_VALIDATE', ecsonRule: 'TYPE_DATE_READ' }, ... }] }
 ```
 
-`schema` can be an object or a key/`$id` already registered in Ajv. `anyOf`, `oneOf`, `if` and `contains` are decided by Ajv itself. `codec` option: an ECSON codec with other types (BSON, application types), as in `@estype/core/convert`. Synchronous schemas only. `instancePath` is the path of the value as a JSON Pointer in both cases (`CONVERT_PATH_POINTER`). `CONVERT_UNSUPPORTED` (a type the codec does not know) and `REF_UNRESOLVED` are thrown, they do not become a validation error.
+`schema` can be an object or a key/`$id` already registered in Ajv. A relative `$id` (`order`) works, and so does a key with a fragment (`<id>#/$defs/u`, `<id>#anchor`). `anyOf`, `oneOf`, `if` and `contains` are decided by Ajv itself. `codec` option: an ECSON codec with other types (BSON, application types), as in `@estype/core/convert`. Synchronous schemas only. `instancePath` is the path of the value as a JSON Pointer in both cases (`CONVERT_PATH_POINTER`). `CONVERT_UNSUPPORTED` (a type the codec does not know) and `REF_UNRESOLVED` are thrown, they do not become a validation error.
 
 ## Plugin options
 

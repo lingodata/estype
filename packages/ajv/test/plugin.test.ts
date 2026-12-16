@@ -192,6 +192,46 @@ describe('validateAndConvert', () => {
     assert.ok(conditional.value instanceof Date, JSON.stringify(conditional.errors));
   });
 
+  test('Ajv decides the branches under a relative $id (F-8cfd022644)', () => {
+    // The approximate check ignores pattern and would choose the date branch for "x" (CONVERT_FAIL).
+    const oneOf = [{ estype: 'date', type: 'string', pattern: '^\\d' }, { type: 'string', not: { pattern: '^\\d' } }];
+    const ajv = make();
+    for (const id of [undefined, 'https://ex.test/order', 'order', 'a/b.json', '../x']) {
+      const schema = id === undefined ? { oneOf } : { $id: id, oneOf };
+      const out = validateAndConvert(ajv, schema, 'x');
+      assert.equal(out.value, 'x', `${id}: ${JSON.stringify(out.errors)}`);
+    }
+    assert.equal(validateAndConvert(ajv, 'order', 'x').value, 'x');
+    const dated = validateAndConvert(ajv, 'a/b.json', iso);
+    assert.ok(dated.value instanceof Date && dated.value.toISOString() === iso, JSON.stringify(dated.errors));
+  });
+
+  test('Ajv decides the branches of a subschema named by a key with a fragment (F-8cfd022644)', () => {
+    const oneOf = [{ estype: 'date', type: 'string', pattern: '^\\d' }, { type: 'string', not: { pattern: '^\\d' } }];
+    const ajv = make();
+    ajv.addSchema({ $id: 'https://ex.test/d', $defs: { u: { oneOf } } });
+    ajv.addSchema({ $id: 'rel', $defs: { u: { oneOf } } });
+    ajv.addSchema({ $defs: { u: { oneOf } } }, 'plain-key');
+    for (const key of ['https://ex.test/d#/$defs/u', 'rel#/$defs/u', 'plain-key#/$defs/u']) {
+      assert.equal(validateAndConvert(ajv, key, 'x').value, 'x', key);
+      assert.ok(validateAndConvert(ajv, key, iso).value instanceof Date, key);
+    }
+    const loose = estype(new Ajv2020({ strict: false }));
+    loose.addSchema({ $id: 'https://ex.test/a', $defs: { u: { $anchor: 'u', oneOf } } });
+    assert.equal(validateAndConvert(loose, 'https://ex.test/a#u', 'x').value, 'x');
+  });
+
+  test('Ajv decides if/then/else and contains under a relative $id', () => {
+    const ajv = make();
+    const conditional = { $id: 'cond', if: { type: 'string', pattern: '^\\d' }, then: { estype: 'date' } };
+    assert.equal(validateAndConvert(ajv, conditional, 'x').value, 'x');
+    assert.ok(validateAndConvert(ajv, 'cond', iso).value instanceof Date);
+    const list = { $id: 'list', type: 'array', contains: { type: 'string', pattern: '^\\d', estype: 'date' } };
+    const out = validateAndConvert(ajv, list, ['x', iso]) as { value: unknown[] };
+    assert.equal(out.value[0], 'x');
+    assert.ok(out.value[1] instanceof Date);
+  });
+
   test('references to schemas added to Ajv', () => {
     const ajv = make();
     ajv.addSchema({ $id: 'https://example.com/money', properties: { at: { estype: 'date' } } });
