@@ -300,8 +300,8 @@ async function main(): Promise<void> {
       fail++;
       continue;
     }
-    if (file.spec !== 'estype' || file.specVersion !== '0.1.0') {
-      failures.push(`${rel}: spec and specVersion must be estype and 0.1.0, got ${file.spec} and ${file.specVersion}`);
+    if (file.spec !== 'estype' || file.specVersion !== '0.2.0') {
+      failures.push(`${rel}: spec and specVersion must be estype and 0.2.0, got ${file.spec} and ${file.specVersion}`);
       fail++;
     }
     const names = new Set<string>();

@@ -1,6 +1,6 @@
 # @estype/ajv
 
-[Ajv](https://ajv.js.org/) 8 plugin for ESType 0.1.0: it registers the `estype` vocabulary, compiles each schema before `ajv.compile`, loads the definitions document and validates with conversion to native values.
+[Ajv](https://ajv.js.org/) 8 plugin for ESType 0.2.0: it registers the `estype` vocabulary, compiles each schema before `ajv.compile`, loads the definitions document and validates with conversion to native values.
 
 Runtime-independent TypeScript, tested on Node 24 and Bun with Ajv 8.20. ESM only, Node >= 24.
 

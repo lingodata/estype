@@ -1,7 +1,7 @@
 {
   "format": 1,
   "spec": "estype",
-  "specVersion": "0.1.0",
+  "specVersion": "0.2.0",
   "title": "Compilation (section 2)",
   "cases": [
     {"name":"section 2 example","rule":["COMPILE_REWRITE","COMPILE_ECSON_BRANCH","COMPILE_PLAIN_BRANCH","COMPILE_OUTSIDE_KEYWORDS"],"op":"compile","input":{"title":"Created at","type":"string","format":"date-time","estype":"date"},"expect":{"title":"Created at","estype":"date","oneOf":[{"type":"object","required":["$date"],"properties":{"$date":true},"additionalProperties":false},{"allOf":[{"type":"string","format":"date-time"},{"not":{"type":"object","required":["$date"],"properties":{"$date":true},"additionalProperties":false}}]}]}},

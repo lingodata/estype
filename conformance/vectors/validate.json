@@ -1,7 +1,7 @@
 {
   "format": 1,
   "spec": "estype",
-  "specVersion": "0.1.0",
+  "specVersion": "0.2.0",
   "title": "Validation of compiled schemas with a plain 2020-12 validator (sections 2 and 3)",
   "cases": [
     {"name":"date: ECSON form accepted","rule":["COMPILE_ECSON_BRANCH","COMPILE_REWRITE"],"op":"validate","input":{"schema":{"estype":"date"},"instance":{"$date":"2024-01-15T00:00:00.000Z"}},"expect":true},

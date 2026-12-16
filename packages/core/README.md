@@ -1,6 +1,6 @@
 # @estype/core
 
-Reference implementation of [ESType](../../spec/) 0.1.0 (ECMAScript types for JSON Schema): validation of `estype` values, schema compilation (section 2), vocabulary meta-schema and definitions document (section 3), level **Compiler**; conversion to native values (section 4, subpath `@estype/core/convert`), level **Converter**; and reading ECSON or plain JSON with a schema (`CONVERT_ECSON_WITH_SCHEMA`, subpath `@estype/core/read`).
+Reference implementation of [ESType](../../spec/) 0.2.0 (ECMAScript types for JSON Schema): validation of `estype` values, schema compilation (section 2), vocabulary meta-schema and definitions document (section 3), level **Compiler**; conversion to native values (section 4, subpath `@estype/core/convert`), level **Converter**; and reading ECSON or plain JSON with a schema (`CONVERT_ECSON_WITH_SCHEMA`, subpath `@estype/core/read`).
 
 | Entry | Contents |
 |---|---|
@@ -116,7 +116,7 @@ Every failure is an `EstypeError` with `code` (rule code: `ESTYPE_KEYWORD`, `EST
 
 ## Conversion (`@estype/core/convert`)
 
-Conversion of fields with `estype` to native values (ESType 0.1.0, section 4), from the ECSON form and the plain JSON form, with `@ecson/core`.
+Conversion of fields with `estype` to native values (ESType 0.2.0, section 4), from the ECSON form and the plain JSON form, with `@ecson/core`.
 
 ```ts
 import { conformance } from '@estype/core/convert';
@@ -158,6 +158,7 @@ convert(schema, { at: { $date: 'yesterday' } });
 - Plain JSON form: converted to the tag's serialized form and decoded by the codec, which validates (ECSON's `TYPEDEF_VALIDATE`). Besides ECSON's plain JSON form, the serialized form from inside the tag (`CONVERT_ACCEPTED_FORMS`): `bigint` as a digit string, `date` as an epoch integer (and expanded year), `number` as `"NaN"`/`"Infinity"`/`"-Infinity"`/`"-0"`, `regexp` as `{ source, flags }`, `bytes` as `{ type, data }`, `binary` as `{ base64, subType }`. The reading is the inverse of ECSON's plain JSON form (`CONVERT_PLAIN_READ`): a value already in the serialized form stays as it is, and a form that ECSON rejects gives `CONVERT_FAIL`. Forms with loss (`CONVERT_PLAIN_LOSS`): `symbol` becomes a new symbol with the description, outside the global registry, `bytes` in Base64 becomes `Uint8Array` and `binary` in Base64 uses subtype `00`.
 - `null` is never converted and stays `null` (`CONVERT_NULL`), including as a `set` member; it is valid when the declared schema accepts it. Values that are not JSON (already native, for example read by an ECSON decoder, as `@estype/core/read` does) pass unchanged when they are native to the type, that is, when the codec encodes them with the type's tag; a native of another type (a `Date` in an `instant` field, a `bigint` in a `date` field) fails with `CONVERT_FAIL`.
 - `$ref` (`CONVERT_REF`): a value whose subschema reaches a subschema with `estype` through `$ref` (local, by `$anchor`, chained or in another document of `options.schemas`) is converted as by that subschema; a `$ref` to the definitions document follows `DEFS_EQUIVALENT`.
+- Each subschema applies at most once to the value at a given path (`CONVERT_APPLY_ONCE`). A subschema reached again for the same value, through `$ref` or `allOf`, is skipped. So `allOf: [A, A]` converts as `A`, and a `$ref` cycle ends. The work grows with the size of the schema, not with the number of paths through it.
 - Errors: `EstypeError` with `code` `CONVERT_FAIL` and the value's `path` (keys and indices; `pointer` gives the same path as a JSON Pointer, RFC 6901, the form that `CONVERT_PATH_POINTER` recommends); `rule` carries the ECSON rule when the failure comes from ECSON's validation (for example `TYPE_BIGINT`). Malformed ECSON form: `EcsonError` (from the consumer's `@ecson/core` copy, re-exported by the package) with the ECSON code (`TYPEDEF_VALIDATE`), the value's `path` (the path inside the form, which `CONVERT_MALFORMED_DETAIL` allows attaching, is in the `path` of the error in `cause`, for example `['$set', 1, '$bigint']`) and ECSON's `rule`; this error has no `pointer` (use `toPointer(error.path)`; a gap of `CONVERT_PATH_POINTER`, `docs/spec-issues.md` item 16). `CONVERT_UNSUPPORTED` (`CONFORMANCE_UNSUPPORTED`) when the codec does not know the value's type, including a codec with `unknownTags: 'error'`: the value never passes without conversion. `REF_UNRESOLVED` when a `$ref` points to an unknown document.
 - Invalid schema: the schema is checked when the converter is created, as in compilation (`checkSchema`, `COMPILE_INVALID_ESTYPE`). An invalid `estype`, or two different `estype` values that apply to the same value (`ESTYPE_CONFLICT`, for example `allOf: [{ estype: 'date' }, { estype: 'bigint' }]`), throws `EstypeError` before any value, with the subschema's path.
 

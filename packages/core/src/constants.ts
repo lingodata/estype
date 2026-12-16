@@ -1,7 +1,7 @@
 import type { SchemaObject } from './json.ts';
 
 /** Version of the ESType specification this package follows. */
-export const SPEC_VERSION = '0.1.0';
+export const SPEC_VERSION = '0.2.0';
 
 /** `ESTYPE_VOCABULARY_URI`: URI of the vocabulary (provisional, spec section 1). */
 export const VOCABULARY_URI = 'https://lingodata.dev/estype/vocab/0.1';

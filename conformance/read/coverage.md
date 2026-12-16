@@ -11,7 +11,7 @@ Cases: 91 (pass 91, fail 0, skip 0).
 | `conformance/read/extension-error.json` | 5 | 5 | 0 | 0 |
 | `conformance/read/extension-references.json` | 4 | 4 | 0 | 0 |
 
-## Rules (ESType 0.1.0, section 4)
+## Rules (ESType 0.2.0, section 4)
 
 | Rule | Requirement | Vectors | Status |
 |---|---|---|---|

@@ -81,7 +81,7 @@ describe('conformance', () => {
   test('CONFORMANCE_DECLARE: Compiler with every ES type', () => {
     assert.equal(conformance.level, 'Compiler');
     assert.equal(conformance.spec, 'estype');
-    assert.equal(conformance.specVersion, '0.1.0');
+    assert.equal(conformance.specVersion, '0.2.0');
     assert.deepEqual([...conformance.types], [...ES_TYPES]);
     assert.equal(conformance.applicationTypes, true);
   });

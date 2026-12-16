@@ -1,7 +1,7 @@
 {
   "format": 1,
   "spec": "estype",
-  "specVersion": "0.1.0",
+  "specVersion": "0.2.0",
   "title": "Conversion to native values (section 4)",
   "cases": [
     {"name":"section 4 example: plain form","rule":["CONVERT_PLAIN_SHOULD","CONVERT_ACCEPTED_FORMS"],"op":"convert","input":{"schema":{"properties":{"total":{"estype":"bigint"}}},"value":{"total":42}},"expect":{"type":"object","value":{"total":{"type":"bigint","value":"42"}}}},
@@ -186,6 +186,10 @@
     {"name":"a type the converter does not support fails: ECSON form","rule":"CONFORMANCE_UNSUPPORTED","op":"convert","input":{"schema":{"properties":{"id":{"estype":"oid"}}},"value":{"id":{"$oid":"507f1f77bcf86cd799439011"}}},"error":{"rule":"CONVERT_UNSUPPORTED","category":"unsupported","path":["id"]}},
     {"name":"an application type without its definition fails","rule":"CONFORMANCE_UNSUPPORTED","op":"convert","input":{"schema":{"properties":{"price":{"estype":"acme.money","type":"object"}}},"value":{"price":{"amount":"1","currency":"BRL"}}},"error":{"rule":"CONVERT_UNSUPPORTED","category":"unsupported","path":["price"]}},
     {"name":"different estype values on the same value fail before conversion","rule":"ESTYPE_CONFLICT","op":"convert","input":{"schema":{"properties":{"a":{"allOf":[{"estype":"date"},{"estype":"bigint"}]}}},"value":{"a":"2024-01-15T00:00:00.000Z"}},"error":{"rule":"ESTYPE_CONFLICT","category":"malformed","path":["properties","a"]},"note":"The path is the path of the subschema in the schema."},
-    {"name":"different estype values in anyOf: the branch that applies converts","rule":"ESTYPE_CONFLICT","op":"convert","input":{"schema":{"properties":{"a":{"anyOf":[{"estype":"date","type":"string"},{"estype":"bigint","type":"integer"}]}}},"value":{"a":5}},"expect":{"type":"object","value":{"a":{"type":"bigint","value":"5"}}}}
+    {"name":"different estype values in anyOf: the branch that applies converts","rule":"ESTYPE_CONFLICT","op":"convert","input":{"schema":{"properties":{"a":{"anyOf":[{"estype":"date","type":"string"},{"estype":"bigint","type":"integer"}]}}},"value":{"a":5}},"expect":{"type":"object","value":{"a":{"type":"bigint","value":"5"}}}},
+    {"name":"the same subschema twice for one value applies once: anyOf","rule":["CONVERT_APPLY_ONCE","CONVERT_REF"],"op":"convert","input":{"schema":{"allOf":[{"$ref":"#/$defs/A"},{"$ref":"#/$defs/A"}],"$defs":{"A":{"anyOf":[{"type":"string","estype":"date"},{"type":"object","estype":"regexp"}]}}},"value":"2024-01-15T00:00:00.000Z"},"expect":{"type":"date","value":"2024-01-15T00:00:00.000Z"},"note":"Applied a second time, A would see the Date, an object, and choose the regexp branch (CONVERT_FAIL)."},
+    {"name":"the same subschema twice for one value applies once: if/then/else","rule":["CONVERT_APPLY_ONCE","CONVERT_REF"],"op":"convert","input":{"schema":{"allOf":[{"$ref":"#/$defs/D"},{"$ref":"#/$defs/D"}],"$defs":{"D":{"if":{"type":"string"},"then":{"estype":"date"},"else":{"estype":"regexp"}}}},"value":"2024-01-15T00:00:00.000Z"},"expect":{"type":"date","value":"2024-01-15T00:00:00.000Z"},"note":"Applied a second time, D would see the Date, not a string, and apply the else branch (CONVERT_FAIL)."},
+    {"name":"the same subschema twice for a property applies once","rule":["CONVERT_APPLY_ONCE","CONVERT_REF"],"op":"convert","input":{"schema":{"properties":{"at":{"allOf":[{"$ref":"#/$defs/A"},{"$ref":"#/$defs/A"}]}},"$defs":{"A":{"anyOf":[{"type":"string","estype":"date"},{"type":"object","estype":"regexp"}]}}},"value":{"at":"2024-01-15T00:00:00.000Z"}},"expect":{"type":"object","value":{"at":{"type":"date","value":"2024-01-15T00:00:00.000Z"}}}},
+    {"name":"a $ref cycle at the root ends","rule":["CONVERT_APPLY_ONCE","CONVERT_REF"],"op":"convert","input":{"schema":{"$ref":"#","properties":{"at":{"estype":"date"}}},"value":{"at":"2024-01-15T00:00:00.000Z"}},"expect":{"type":"object","value":{"at":{"type":"date","value":"2024-01-15T00:00:00.000Z"}}}}
   ]
 }

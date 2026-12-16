@@ -1,7 +1,7 @@
 {
   "format": 1,
   "spec": "estype",
-  "specVersion": "0.1.0",
+  "specVersion": "0.2.0",
   "title": "Vocabulary and meta-schema (section 1)",
   "cases": [
     {"name":"vocabulary, meta-schema and dialect URIs, and definitions id","rule":["ESTYPE_VOCABULARY_URI","ESTYPE_META_SCHEMA_URI","ESTYPE_DIALECT_URI","ESTYPE_DIALECT_VOCABULARY","DEFS_DOCUMENT"],"op":"vocabulary","input":null,"expect":{"vocabulary":"https://lingodata.dev/estype/vocab/0.1","metaSchema":"https://lingodata.dev/estype/meta/0.1","dialect":"https://lingodata.dev/estype/schema/0.1","definitions":"https://lingodata.dev/estype/defs/0.1","dialectVocabulary":false},"note":"metaSchema and dialect are the $id of the vocabulary meta-schema and of the dialect meta-schema; dialectVocabulary is the value of the vocabulary URI in $vocabulary of the dialect meta-schema."},

@@ -45,28 +45,12 @@ interface Context {
   readonly codec: EcsonCodec | undefined;
   readonly validate: ValidateHook | undefined;
   readonly load: ((uri: string) => Schema | undefined) | undefined;
-  /** Subschemas being applied at each value location, to stop `$ref` cycles that do not descend into the value. */
-  readonly active: Map<string, Set<object>>;
-  /** State of the converter shared by its calls (the index grows with `load`). */
-  readonly shared: Shared;
-  /** Results of `walk` in this call, for the subschemas in `shared.memoizable` (see `walk`). */
-  readonly memo: Memo;
-}
-
-interface Shared {
-  readonly root: Schema;
-  readonly rootBase: string;
-  /** Incremented each time `load` adds a document to the index. */
-  generation: number;
-  /** Subschemas whose `walk` results may be stored, computed for `memoizableGeneration`. */
-  memoizable: Set<object> | undefined;
-  memoizableGeneration: number;
-}
-
-/** Results by subschema, base URI, value location and input value, for one generation of the index. */
-interface Memo {
-  generation: number;
-  readonly results: Map<object, Map<string, Map<string, Map<unknown, unknown>>>>;
+  /**
+   * Subschemas already applied at each value location in this call
+   * (`CONVERT_APPLY_ONCE`): a subschema reached again at the same location is
+   * skipped, which also stops `$ref` cycles that do not descend into the value.
+   */
+  readonly applied: Map<string, Set<object>>;
 }
 
 /** Converts values for one schema; returned by `createConverter`. */
@@ -95,9 +79,7 @@ export function createConverter(schema: Schema, options: ConvertOptions = {}): C
   indexDocument(index, definitions, DEFINITIONS_ID);
   for (const doc of options.schemas ?? []) indexDocument(index, doc);
   const base = indexDocument(index, schema);
-  const shared: Shared = { root: schema, rootBase: base, generation: 0, memoizable: undefined, memoizableGeneration: -1 };
-  return (value) =>
-    walk({ index, codec: options.codec, validate: options.validate, load: options.load, active: new Map(), shared, memo: { generation: 0, results: new Map() } }, schema, base, value, []);
+  return (value) => walk({ index, codec: options.codec, validate: options.validate, load: options.load, applied: new Map() }, schema, base, value, []);
 }
 
 /** Converts a value with a schema in one call; see `createConverter`. */
@@ -148,7 +130,6 @@ function resolve(ctx: Context, ref: string, base: string, path: Path): { schema:
     const doc = uri === undefined || ctx.index.resources.has(uri) ? undefined : ctx.load(uri);
     if (doc !== undefined) {
       indexDocument(ctx.index, doc, uri);
-      ctx.shared.generation++;
       target = resolveRef(ctx.index, ref, base);
     }
   }
@@ -156,176 +137,20 @@ function resolve(ctx: Context, ref: string, base: string, path: Path): { schema:
   return target;
 }
 
-// Memory of walk results. A subschema reached through several allOf/$ref
-// paths at the same value location (a diamond: d_i = allOf of two $ref to
-// d_{i+1}) would be applied once per path, and the number of paths grows
-// exponentially with the depth. Within one converter call, the result of
-// walk(node, base, value, location) is stored and reused when the node is in
-// no cycle of the same-location graph (the edges walk follows without moving
-// to another value location: $ref, $dynamicRef, allOf, anyOf, oneOf,
-// if/then/else, dependentSchemas and the plain branch of a compiled estype).
-// For such a node, no subschema that is being applied at the location (they
-// all reach it) can be reached from it again, so the cycle guard never cuts
-// its walk short, and its result depends only on the key: walk reads nothing
-// else, and the index only changes through load, which starts a new
-// generation (the memory and the graph are recomputed, and a walk that saw a
-// load is not stored). This assumes, as the rest of the walk does, that
-// schemas are data and that the validate hook and the codec give the same
-// answer for the same arguments (they are called fewer times).
-
-/** Key of -0 in the memory (a Map does not tell it from 0). */
-const NEGATIVE_ZERO = Symbol('-0');
-
-/** Subschemas to memoize for the current generation of the index. */
-function memoizable(ctx: Context): Set<object> {
-  const shared = ctx.shared;
-  if (shared.memoizable === undefined || shared.memoizableGeneration !== shared.generation) {
-    shared.memoizable = outsideSameLocationCycles(ctx.index, shared.root, shared.rootBase);
-    shared.memoizableGeneration = shared.generation;
-  }
-  return shared.memoizable;
-}
-
-/** Stored results for (node, base, location), or `undefined` when the node is not memoized. */
-function memoFor(ctx: Context, node: object, base: string, key: string): Map<unknown, unknown> | undefined {
-  if (!memoizable(ctx).has(node)) return undefined;
-  const memo = ctx.memo;
-  if (memo.generation !== ctx.shared.generation) {
-    memo.results.clear();
-    memo.generation = ctx.shared.generation;
-  }
-  let byBase = memo.results.get(node);
-  if (byBase === undefined) memo.results.set(node, (byBase = new Map()));
-  let byKey = byBase.get(base);
-  if (byKey === undefined) byBase.set(base, (byKey = new Map()));
-  let byValue = byKey.get(key);
-  if (byValue === undefined) byKey.set(key, (byValue = new Map()));
-  return byValue;
-}
-
+/**
+ * Applies a subschema to the value at `path`, at most once per location in a
+ * conversion (`CONVERT_APPLY_ONCE`). Each subschema thus runs once per value
+ * location, so a diamond of `allOf`/`$ref` costs as many steps as it has
+ * subschemas, not one per path through it.
+ */
 function walk(ctx: Context, node: Schema, base: string, value: unknown, path: Path): unknown {
   if (typeof node === 'boolean') return value;
   const key = toPointer(path);
-  let active = ctx.active.get(key);
-  if (active?.has(node)) return value;
-  const nodeBase = ctx.index.baseOf.get(node) ?? base;
-  const memo = memoFor(ctx, node, nodeBase, key);
-  const valueKey = Object.is(value, -0) ? NEGATIVE_ZERO : value;
-  if (memo?.has(valueKey)) return memo.get(valueKey);
-  if (active === undefined) ctx.active.set(key, (active = new Set()));
-  active.add(node);
-  const generation = ctx.shared.generation;
-  try {
-    const result = apply(ctx, node, nodeBase, value, path);
-    if (memo !== undefined && generation === ctx.shared.generation) memo.set(valueKey, result);
-    return result;
-  } finally {
-    active.delete(node);
-  }
-}
-
-const isNode = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
-
-/**
- * The subschemas reachable from the root (with the index as it is now; `load`
- * is not called) that are in no cycle of the same-location graph, by object.
- * The edges are a superset of those walk follows, for every base URI an object
- * is reached with.
- */
-function outsideSameLocationCycles(index: SchemaIndex, root: Schema, rootBase: string): Set<object> {
-  const bases = new Map<object, Set<string>>();
-  const next = new Map<object, Set<object>>();
-  const pending: [unknown, string][] = [[root, rootBase]];
-  while (pending.length > 0) {
-    const [node, base] = pending.pop() as [unknown, string];
-    if (!isNode(node)) continue;
-    const nodeBase = index.baseOf.get(node) ?? base;
-    let seen = bases.get(node);
-    if (seen?.has(nodeBase)) continue;
-    if (seen === undefined) {
-      bases.set(node, (seen = new Set()));
-      next.set(node, new Set());
-    }
-    seen.add(nodeBase);
-    const edges = next.get(node) as Set<object>;
-    const same = (target: unknown, targetBase: string): void => {
-      if (isNode(target)) edges.add(target);
-      pending.push([target, targetBase]);
-    };
-    const below = (target: unknown): void => {
-      pending.push([target, nodeBase]);
-    };
-    for (const keyword of ['$ref', '$dynamicRef']) {
-      const ref = node[keyword];
-      if (typeof ref !== 'string') continue;
-      const target = resolveRef(index, ref, nodeBase);
-      if (target !== undefined) same(target.schema, target.base);
-    }
-    if (typeof node.estype === 'string' && !Array.isArray(node) && isCompiledEstype(node)) {
-      same(((node.oneOf as SchemaObject[])[1]!.allOf as Schema[])[0], nodeBase);
-    }
-    for (const keyword of ['allOf', 'anyOf', 'oneOf']) {
-      const list = node[keyword];
-      if (Array.isArray(list)) for (const s of list) same(s, nodeBase);
-    }
-    for (const keyword of ['if', 'then', 'else']) if (node[keyword] !== undefined) same(node[keyword], nodeBase);
-    if (isObject(node.dependentSchemas)) for (const s of Object.values(node.dependentSchemas)) same(s, nodeBase);
-    for (const keyword of ['properties', 'patternProperties']) {
-      const map = node[keyword];
-      if (isObject(map)) for (const s of Object.values(map)) below(s);
-    }
-    for (const keyword of ['prefixItems', 'items']) {
-      const list = node[keyword];
-      if (Array.isArray(list)) for (const s of list) below(s);
-    }
-    for (const keyword of ['additionalProperties', 'unevaluatedProperties', 'items', 'additionalItems', 'contains', 'unevaluatedItems']) below(node[keyword]);
-  }
-
-  // Tarjan's strongly connected components, iterative.
-  const cyclic = new Set<object>();
-  const order = new Map<object, { index: number; low: number; onStack: boolean }>();
-  const stack: object[] = [];
-  let counter = 0;
-  for (const start of next.keys()) {
-    if (order.has(start)) continue;
-    const work: { readonly node: object; readonly edges: Iterator<object> }[] = [];
-    const open = (node: object): void => {
-      order.set(node, { index: counter, low: counter, onStack: true });
-      counter++;
-      stack.push(node);
-      work.push({ node, edges: (next.get(node) as Set<object>).values() });
-    };
-    open(start);
-    while (work.length > 0) {
-      const frame = work[work.length - 1] as { readonly node: object; readonly edges: Iterator<object> };
-      const info = order.get(frame.node) as { index: number; low: number; onStack: boolean };
-      const step = frame.edges.next();
-      if (!step.done) {
-        const target = order.get(step.value);
-        if (target === undefined) open(step.value);
-        else if (target.onStack) info.low = Math.min(info.low, target.index);
-        continue;
-      }
-      work.pop();
-      const parent = work[work.length - 1];
-      if (parent !== undefined) {
-        const parentInfo = order.get(parent.node) as { low: number };
-        parentInfo.low = Math.min(parentInfo.low, info.low);
-      }
-      if (info.low !== info.index) continue;
-      const members: object[] = [];
-      let member: object;
-      do {
-        member = stack.pop() as object;
-        (order.get(member) as { onStack: boolean }).onStack = false;
-        members.push(member);
-      } while (member !== frame.node);
-      if (members.length > 1 || (next.get(frame.node) as Set<object>).has(frame.node)) for (const m of members) cyclic.add(m);
-    }
-  }
-  const out = new Set<object>();
-  for (const node of next.keys()) if (!cyclic.has(node)) out.add(node);
-  return out;
+  let applied = ctx.applied.get(key);
+  if (applied?.has(node)) return value;
+  if (applied === undefined) ctx.applied.set(key, (applied = new Set()));
+  applied.add(node);
+  return apply(ctx, node, ctx.index.baseOf.get(node) ?? base, value, path);
 }
 
 function apply(ctx: Context, node: SchemaObject, base: string, value: unknown, path: Path): unknown {

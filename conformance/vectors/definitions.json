@@ -1,7 +1,7 @@
 {
   "format": 1,
   "spec": "estype",
-  "specVersion": "0.1.0",
+  "specVersion": "0.2.0",
   "title": "Definitions document (section 3)",
   "cases": [
     {"name":"definition: date","rule":"DEFS_DOCUMENT","op":"definition","input":"date","expect":{"estype":"date","oneOf":[{"type":"object","required":["$date"],"properties":{"$date":true},"additionalProperties":false},{"allOf":[{"type":"string","format":"date-time"},{"not":{"type":"object","required":["$date"],"properties":{"$date":true},"additionalProperties":false}}]}]}},

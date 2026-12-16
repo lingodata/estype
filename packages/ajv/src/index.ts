@@ -1,5 +1,5 @@
 /**
- * @estype/ajv: Ajv 8 plugin for ESType 0.1.0. Registers the `estype`
+ * @estype/ajv: Ajv 8 plugin for ESType 0.2.0. Registers the `estype`
  * vocabulary, compiles every schema before Ajv compiles it, loads the
  * definitions document and validates with conversion to native values. See
  * the package README.

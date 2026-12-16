@@ -1,7 +1,7 @@
 {
   "format": 1,
   "spec": "estype",
-  "specVersion": "0.1.0",
+  "specVersion": "0.2.0",
   "title": "The estype keyword (section 1)",
   "cases": [
     {"name":"valid: date","rule":"ESTYPE_KEYWORD","op":"checkEstype","input":"date","expect":true},

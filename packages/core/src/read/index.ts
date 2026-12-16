@@ -2,7 +2,7 @@
  * @estype/core/read: reading ECSON (or plain JSON) with a JSON Schema that
  * uses the ESType vocabulary (`estype`). Every field whose subschema has `estype`
  * becomes the native value of its ES type, whether it arrives in the ECSON
- * form (`{ "$bigint": "42" }`) or in the plain JSON form (`42`): ESType 0.1.0,
+ * form (`{ "$bigint": "42" }`) or in the plain JSON form (`42`): ESType 0.2.0,
  * `CONVERT_ECSON_WITH_SCHEMA`. The conversion is the one of
  * `@estype/core/convert`. Until 0.1.x this was the package `@ecson/schema`.
  * See the package README for the API guide.

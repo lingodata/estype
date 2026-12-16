@@ -1,7 +1,7 @@
 {
   "format": 1,
   "spec": "estype",
-  "specVersion": "0.1.0",
+  "specVersion": "0.2.0",
   "title": "Where estype may appear and how many apply to one value (section 1)",
   "cases": [
     {"name":"estype with $ref to the definitions document","rule":["ESTYPE_SUBSCHEMA","COMPILE_INVALID_ESTYPE"],"op":"compile","input":{"properties":{"a":{"estype":"date","$ref":"https://lingodata.dev/estype/defs/0.1#/$defs/date"}}},"error":{"rule":"ESTYPE_SUBSCHEMA","category":"malformed","path":["properties","a"]}},

@@ -1,7 +1,7 @@
 {
   "format": 1,
   "spec": "estype",
-  "specVersion": "0.1.0",
+  "specVersion": "0.2.0",
   "title": "@estype/core/read: reading with a schema, ECSON core types (ESType section 4)",
   "cases": [
     {"name":"ESType section 4 example: plain form","rule":["CONVERT_ECSON_WITH_SCHEMA","CONVERT_PLAIN_SHOULD"],"op":"parse","input":{"schema":{"properties":{"total":{"estype":"bigint"}}},"text":"{\"total\":42}"},"expect":{"type":"object","value":{"total":{"type":"bigint","value":"42"}}}},

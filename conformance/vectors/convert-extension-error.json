@@ -1,7 +1,7 @@
 {
   "format": 1,
   "spec": "estype",
-  "specVersion": "0.1.0",
+  "specVersion": "0.2.0",
   "title": "Conversion of the error type (section 4)",
   "typeSets": ["error"],
   "cases": [

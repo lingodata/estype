@@ -1,12 +1,12 @@
 # ESType conformance vectors
 
-Language-independent test vectors for the ESType specification (spec id `estype`, specVersion `0.1.0`). They use the **common format** shared by the LingoData specifications (format `1`), which is owned by ECSON: files, case members, errors, host value description language, capabilities and the coverage report are defined in the [ECSON conformance README](https://github.com/lingodata/ecson/blob/main/conformance/README.md). This document describes only what is specific to ESType.
+Language-independent test vectors for the ESType specification (spec id `estype`, specVersion `0.2.0`). They use the **common format** shared by the LingoData specifications (format `1`), which is owned by ECSON: files, case members, errors, host value description language, capabilities and the coverage report are defined in the [ECSON conformance README](https://github.com/lingodata/ecson/blob/main/conformance/README.md). This document describes only what is specific to ESType.
 
 Every vector cites the rule code it tests (`rule`, a code or an array of codes, the first one being the main rule). A runner in any language reads the vectors, runs each case against its implementation, reports pass, fail or skip per case, and prints a coverage report: rules of the specification (read from `spec/sections/*.md`) that no vector covers.
 
 ## 1. Files
 
-All files have `"spec": "estype"` and `"specVersion": "0.1.0"`.
+All files have `"spec": "estype"` and `"specVersion": "0.2.0"`.
 
 - `keyword.json`: `estype` values (section 1), valid, invalid and excluded.
 - `subschema.json`: where `estype` may appear (`ESTYPE_SUBSCHEMA`) and how many apply to one value (`ESTYPE_CONFLICT`); both fail compilation (`COMPILE_INVALID_ESTYPE`).

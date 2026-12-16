@@ -1,6 +1,6 @@
 /**
  * @estype/core/convert: conversion of `estype` fields to native values (ESType
- * 0.1.0, section 4), from the ECSON form and from the plain JSON form, with
+ * 0.2.0, section 4), from the ECSON form and from the plain JSON form, with
  * `@ecson/core` (peer dependency). See the package README for the API guide.
  *
  * @packageDocumentation

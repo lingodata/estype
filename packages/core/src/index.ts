@@ -1,5 +1,5 @@
 /**
- * @estype/core: reference implementation of ESType 0.1.0 (ECMAScript types
+ * @estype/core: reference implementation of ESType 0.2.0 (ECMAScript types
  * for JSON Schema), Compiler level: validation of `estype` values, schema
  * compilation, vocabulary meta-schema and definitions document. See the
  * package README for the API guide.

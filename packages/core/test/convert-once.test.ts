@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { compile, type Schema } from '@estype/core';
 import { assert, harness } from '../../../test-support/harness.ts';
 import { createConverter, type ConvertOptions, type ValidateHook } from '../src/convert/index.ts';
-import { createConverter as legacyCreateConverter } from './legacy/convert.ts';
+import { createConverter as legacyCreateConverter, type Trace } from './legacy/convert.ts';
 
 const { describe, test } = harness(import.meta.url);
 
@@ -42,17 +42,38 @@ function outcome(fn: () => unknown, input: unknown): string {
   }
 }
 
-/** Converts each value with the new and the old converter of one schema and compares. */
-function same(schema: Schema, values: readonly unknown[], options: () => ConvertOptions = () => ({})): string[] {
+interface Compared {
+  /** Outcome of the new converter. */
+  readonly result: string;
+  /** Outcome of the converter of 45654a9, when it differs from the new one. */
+  readonly before?: string;
+}
+
+/**
+ * Converts each value with the new converter and with the converter of 45654a9,
+ * as it was and with applied subschemas kept in its cycle guard. The new
+ * converter must give the result of the second always (`CONVERT_APPLY_ONCE`),
+ * and the result of the first whenever the first applied no subschema twice at
+ * a location.
+ */
+function compare(schema: Schema, values: readonly unknown[], options: () => ConvertOptions = () => ({})): Compared[] {
   let fresh: ReturnType<typeof createConverter> | undefined;
+  let once: ReturnType<typeof createConverter> | undefined;
   let old: ReturnType<typeof createConverter> | undefined;
+  let reapplied = false;
+  const trace: Trace = { reapplied: () => (reapplied = true) };
   const created = outcome(() => (fresh = createConverter(schema, options())), undefined);
-  assert.equal(created, outcome(() => (old = legacyCreateConverter(schema, options())), undefined), JSON.stringify(schema));
-  if (fresh === undefined || old === undefined) return [created];
+  assert.equal(created, outcome(() => (once = legacyCreateConverter(schema, options(), { once: true })), undefined), JSON.stringify(schema));
+  assert.equal(created, outcome(() => (old = legacyCreateConverter(schema, options(), trace)), undefined), JSON.stringify(schema));
+  if (fresh === undefined || once === undefined || old === undefined) return [{ result: created }];
   return values.map((value) => {
-    const expected = outcome(() => (old as (v: unknown) => unknown)(value), value);
-    assert.equal(outcome(() => (fresh as (v: unknown) => unknown)(value), value), expected, `${JSON.stringify(schema)} with ${show(value)}`);
-    return expected;
+    const label = `${JSON.stringify(schema)} with ${show(value)}`;
+    const result = outcome(() => (fresh as (v: unknown) => unknown)(value), value);
+    assert.equal(result, outcome(() => (once as (v: unknown) => unknown)(value), value), label);
+    reapplied = false;
+    const before = outcome(() => (old as (v: unknown) => unknown)(value), value);
+    if (!reapplied) assert.equal(result, before, label);
+    return before === result ? { result } : { result, before };
   });
 }
 
@@ -137,59 +158,78 @@ function diamond(depth: number, bottom: Schema): Record<string, unknown> {
   return { $defs, $ref: '#/$defs/d0' };
 }
 
-describe('converter: same results as the converter of 45654a9', () => {
+describe('converter: CONVERT_APPLY_ONCE against the converter of 45654a9', () => {
   test('generated schemas and values (differential)', () => {
     let converted = 0;
+    let changed = 0;
     for (let seed = 1; seed <= 1500; seed++) {
       const { schema, other, values } = generate(seed);
       const variants: (() => ConvertOptions)[] = [
         () => ({ schemas: [other] }),
         () => ({ schemas: [other], validate: byType }),
-        // A new document for each converter, so each run loads it.
         () => ({ load: (uri) => (uri === OTHER ? structuredClone(other) : undefined) }),
       ];
-      for (const options of variants) for (const result of same(schema, values, options)) if (!result.includes('|')) converted++;
+      for (const options of variants) {
+        for (const { result, before } of compare(schema, values, options)) {
+          if (!result.includes('|')) converted++;
+          if (before !== undefined) changed++;
+        }
+      }
       let compiled: Schema | undefined;
       try {
         compiled = compile(schema);
       } catch {
         compiled = undefined;
       }
-      if (compiled !== undefined) same(compiled, values, () => ({ schemas: [other] }));
+      if (compiled !== undefined) compare(compiled, values, () => ({ schemas: [other] }));
     }
     assert.ok(converted > 2000, String(converted));
+    assert.ok(changed > 0, 'no generated case applied a subschema twice at a location');
   });
 
-  test('the conversion vectors', () => {
+  test('the conversion vectors: only CONVERT_APPLY_ONCE cases change', () => {
     const dir = new URL('../../../conformance/vectors/', import.meta.url);
     let count = 0;
+    const changed: string[] = [];
     for (const file of readdirSync(dir).filter((f) => f.startsWith('convert') && f.endsWith('.json'))) {
-      const { cases } = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as { cases: { input: { schema: Schema; value: unknown } }[] };
+      const { cases } = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as { cases: { name: string; rule: string | string[]; input: { schema: Schema; value: unknown } }[] };
       for (const c of cases) {
-        same(c.input.schema, [c.input.value]);
+        const [{ before }] = compare(c.input.schema, [c.input.value]) as [Compared];
+        if (before !== undefined) {
+          assert.ok([c.rule].flat().includes('CONVERT_APPLY_ONCE'), c.name);
+          changed.push(c.name);
+        }
         count++;
       }
     }
     assert.ok(count > 200, String(count));
+    assert.ok(changed.length >= 2, changed.join('; '));
   });
 
-  test('the same subschema twice at a location still sees the converted value', () => {
-    // The second $ref to A gets the Date of the first; with a validator that decides by type,
-    // the regexp branch applies to it and the conversion fails, as before.
-    const schema = { allOf: [{ $ref: '#/$defs/A' }, { $ref: '#/$defs/A' }], $defs: { A: { anyOf: [{ type: 'string', estype: 'date' }, { type: 'object', estype: 'regexp' }] } } };
-    const [withHook] = same(schema, [iso], () => ({ validate: byType }));
-    assert.match(withHook as string, /CONVERT_FAIL/);
-    same(schema, [iso, { $date: iso }, 'x', 1]);
+  test('the same subschema twice at a location applies once (allOf of A with A)', () => {
+    // Applied again, A would get the Date of the first application and choose the regexp branch.
+    const A = { anyOf: [{ type: 'string', estype: 'date' }, { type: 'object', estype: 'regexp' }] };
+    const D = { if: { type: 'string' }, then: { estype: 'date' }, else: { estype: 'regexp' } };
+    for (const [name, def] of [['A', A], ['D', D]] as const) {
+      const schema = { allOf: [{ $ref: `#/$defs/${name}` }, { $ref: `#/$defs/${name}` }], $defs: { [name]: def } };
+      for (const options of [() => ({}), () => ({ validate: byType })]) {
+        const [first] = compare(schema, [iso], options) as [Compared];
+        assert.equal(first.result, `Date(${Date.parse(iso)})`);
+        assert.match(first.before as string, /CONVERT_FAIL/);
+        const [single] = compare({ $ref: `#/$defs/${name}`, $defs: { [name]: def } }, [iso], options) as [Compared];
+        assert.equal(single.result, first.result);
+      }
+    }
   });
 
   test('$ref cycles, a back edge in a branch never chosen, and loaded documents', () => {
-    same({ $defs: { a: { $ref: '#/$defs/b' }, b: { $ref: '#/$defs/a' } }, $ref: '#/$defs/a' }, [{ x: 1 }, 1]);
+    compare({ $defs: { a: { $ref: '#/$defs/b' }, b: { $ref: '#/$defs/a' } }, $ref: '#/$defs/a' }, [{ x: 1 }, 1]);
     const back = diamond(8, { estype: 'date' }) as { $defs: Record<string, unknown> };
     back.$defs.d4 = { allOf: [{ $ref: '#/$defs/d5' }, { $ref: '#/$defs/d5' }], anyOf: [{ type: 'null', $ref: '#/$defs/d0' }] };
-    same(back, [iso, { $date: iso }], () => ({ validate: byType }));
+    compare(back, [iso, { $date: iso }], () => ({ validate: byType }));
     const remote = diamond(10, { estype: 'bigint' }) as { $defs: Record<string, unknown> };
     const doc = { $id: OTHER, ...remote };
-    same({ properties: { p: { $ref: OTHER }, q: { items: { $ref: OTHER } } } }, [{ p: 5, q: [1, '2'] }], () => ({ load: (uri) => (uri === OTHER ? structuredClone(doc) : undefined) }));
+    compare({ properties: { p: { $ref: OTHER }, q: { items: { $ref: OTHER } } } }, [{ p: 5, q: [1, '2'] }], () => ({ load: (uri) => (uri === OTHER ? structuredClone(doc) : undefined) }));
   });
 });
 
@@ -208,7 +248,21 @@ describe('converter: diamonds of allOf/$ref', () => {
     assert.ok(elapsed < 2000, `${Math.round(elapsed)} ms`);
   });
 
+  test('31 levels with a $ref back to the top in a branch never chosen', () => {
+    const back = diamond(31, { estype: 'date' }) as { $defs: Record<string, unknown> };
+    back.$defs.d15 = { allOf: [{ $ref: '#/$defs/d16' }, { $ref: '#/$defs/d16' }], anyOf: [{ type: 'null', $ref: '#/$defs/d0' }] };
+    const start = performance.now();
+    for (const validate of [undefined, byType]) {
+      const out = createConverter(back, { validate })(iso);
+      assert.ok(out instanceof Date && out.toISOString() === iso);
+    }
+    const elapsed = performance.now() - start;
+    assert.ok(elapsed < 2000, `${Math.round(elapsed)} ms`);
+  });
+
   test('a small diamond gives the result of the converter of 45654a9', () => {
-    for (const bottom of [{}, { estype: 'date' }, { estype: 'set', items: { estype: 'bigint' } }]) same(diamond(6, bottom), [1, iso, { $date: iso }, [1, '2'], { $set: ['3'] }]);
+    for (const bottom of [{}, { estype: 'date' }, { estype: 'set', items: { estype: 'bigint' } }]) {
+      for (const { before } of compare(diamond(6, bottom), [1, iso, { $date: iso }, [1, '2'], { $set: ['3'] }])) assert.equal(before, undefined);
+    }
   });
 });

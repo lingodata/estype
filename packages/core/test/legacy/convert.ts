@@ -1,6 +1,9 @@
 // Oracle for the differential tests: packages/core/src/convert/convert.ts as of
 // commit 45654a9, before the memory of walk results; only the import paths changed, and
-// checkSchema comes from the oracle of the same commit (./check.ts).
+// checkSchema comes from the oracle of the same commit (./check.ts). The third
+// argument of createConverter (`Trace`) is for the tests of CONVERT_APPLY_ONCE: it
+// reports when a subschema is applied again at a value location, and `once`
+// keeps applied subschemas in the cycle guard. Without it the code is as in 45654a9.
 import {
   DEFINITIONS_ID,
   EstypeError,
@@ -50,6 +53,17 @@ interface Context {
   readonly load: ((uri: string) => Schema | undefined) | undefined;
   /** Subschemas being applied at each value location, to stop `$ref` cycles that do not descend into the value. */
   readonly active: Map<string, Set<object>>;
+  readonly trace: Trace | undefined;
+  /** Subschemas applied at each value location, when `trace` is given. */
+  readonly applied: Map<string, Set<object>>;
+}
+
+/** Test-only instrumentation (not in 45654a9). */
+export interface Trace {
+  /** Leaves each applied subschema in the cycle guard: applies it at most once per location. */
+  readonly once?: boolean;
+  /** Called when a subschema is applied again at a value location where it was applied before. */
+  readonly reapplied?: () => void;
 }
 
 /** Converts values for one schema; returned by `createConverter`. */
@@ -72,13 +86,13 @@ export type Converter = (value: unknown) => unknown;
  * ECSON form (`CONVERT_MALFORMED_ECSON`), whose `path` is the path of the
  * value.
  */
-export function createConverter(schema: Schema, options: ConvertOptions = {}): Converter {
+export function createConverter(schema: Schema, options: ConvertOptions = {}, trace?: Trace): Converter {
   checkSchema(schema, { schemas: options.schemas ?? [] });
   const index = createIndex();
   indexDocument(index, definitions, DEFINITIONS_ID);
   for (const doc of options.schemas ?? []) indexDocument(index, doc);
   const base = indexDocument(index, schema);
-  return (value) => walk({ index, codec: options.codec, validate: options.validate, load: options.load, active: new Map() }, schema, base, value, []);
+  return (value) => walk({ index, codec: options.codec, validate: options.validate, load: options.load, active: new Map(), trace, applied: new Map() }, schema, base, value, []);
 }
 
 /** Converts a value with a schema in one call; see `createConverter`. */
@@ -143,10 +157,16 @@ function walk(ctx: Context, node: Schema, base: string, value: unknown, path: Pa
   if (active?.has(node)) return value;
   if (active === undefined) ctx.active.set(key, (active = new Set()));
   active.add(node);
+  if (ctx.trace !== undefined) {
+    let applied = ctx.applied.get(key);
+    if (applied === undefined) ctx.applied.set(key, (applied = new Set()));
+    if (applied.has(node)) ctx.trace.reapplied?.();
+    applied.add(node);
+  }
   try {
     return apply(ctx, node, ctx.index.baseOf.get(node) ?? base, value, path);
   } finally {
-    active.delete(node);
+    if (ctx.trace?.once !== true) active.delete(node);
   }
 }
 

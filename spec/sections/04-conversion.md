@@ -109,6 +109,28 @@ text: >
 ```
 
 ```yaml rule
+code: CONVERT_APPLY_ONCE
+requirement: MUST
+since: 0.2.0
+text: >
+  In one conversion, a converter MUST apply each subschema at most once
+  to the value at a given path. A subschema reached again for the same
+  path, through `$ref`, `allOf` or another applicator that stays on the
+  same value, MUST NOT be applied again. Neither its `estype` nor its
+  conditional applicators (`anyOf`, `oneOf`, `if`) see the value a second
+  time. A subschema is identified by its place in its schema document,
+  not by its content.
+```
+
+:::note
+This also ends `$ref` cycles that do not descend into the value, such as `{ "$ref": "#" }`. It keeps the work proportional to the size of the schema. In a chain where each subschema is an `allOf` of two `$ref` to the next, the last one is applied once, not once per path.
+:::
+
+:::tip[Example]
+With `$defs` `A` = `{ "anyOf": [{ "type": "string", "estype": "date" }, { "type": "object", "estype": "regexp" }] }`, the schema `{ "allOf": [{ "$ref": "#/$defs/A" }, { "$ref": "#/$defs/A" }] }` converts `"2024-01-15T00:00:00.000Z"` to a `Date`. So does `{ "$ref": "#/$defs/A" }`. Applied a second time, `A` would see the `Date`, an object, and choose the `regexp` branch.
+:::
+
+```yaml rule
 code: CONVERT_FAIL
 requirement: MUST
 text: >

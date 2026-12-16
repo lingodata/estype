@@ -180,14 +180,16 @@ describe('validateAndConvert', () => {
     assert.equal(validateAndConvert(ajv, 'https://example.com/n', 30).value, 30n);
   });
 
-  test('the same subschema twice at a location applies to the converted value', () => {
-    // The second $ref to A gets the Date of the first, an object for Ajv: the regexp branch applies.
+  test('CONVERT_APPLY_ONCE: the same subschema twice at a location applies once', () => {
+    // Applied again, A would get the Date of the first application, an object for Ajv, and choose the regexp branch.
     const A = { anyOf: [{ type: 'string', format: 'date-time', estype: 'date' }, { type: 'object', estype: 'regexp' }] };
-    const twice = validateAndConvert(make(), { allOf: [{ $ref: '#/$defs/A' }, { $ref: '#/$defs/A' }], $defs: { A } }, iso);
-    assert.equal(twice.valid, false);
-    assert.equal(twice.errors?.[0]?.params.rule, 'CONVERT_FAIL');
-    const once = validateAndConvert(make(), { $ref: '#/$defs/A', $defs: { A } }, iso);
-    assert.ok(once.value instanceof Date && once.value.toISOString() === iso);
+    for (const schema of [{ allOf: [{ $ref: '#/$defs/A' }, { $ref: '#/$defs/A' }], $defs: { A } }, { $ref: '#/$defs/A', $defs: { A } }]) {
+      const out = validateAndConvert(make(), schema, iso);
+      assert.ok(out.value instanceof Date && out.value.toISOString() === iso, JSON.stringify(out.errors));
+    }
+    const D = { if: { type: 'string' }, then: { estype: 'date' }, else: { estype: 'regexp' } };
+    const conditional = validateAndConvert(make(), { allOf: [{ $ref: '#/$defs/D' }, { $ref: '#/$defs/D' }], $defs: { D } }, iso);
+    assert.ok(conditional.value instanceof Date, JSON.stringify(conditional.errors));
   });
 
   test('references to schemas added to Ajv', () => {
