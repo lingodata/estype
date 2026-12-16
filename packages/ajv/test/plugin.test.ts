@@ -180,6 +180,16 @@ describe('validateAndConvert', () => {
     assert.equal(validateAndConvert(ajv, 'https://example.com/n', 30).value, 30n);
   });
 
+  test('the same subschema twice at a location applies to the converted value', () => {
+    // The second $ref to A gets the Date of the first, an object for Ajv: the regexp branch applies.
+    const A = { anyOf: [{ type: 'string', format: 'date-time', estype: 'date' }, { type: 'object', estype: 'regexp' }] };
+    const twice = validateAndConvert(make(), { allOf: [{ $ref: '#/$defs/A' }, { $ref: '#/$defs/A' }], $defs: { A } }, iso);
+    assert.equal(twice.valid, false);
+    assert.equal(twice.errors?.[0]?.params.rule, 'CONVERT_FAIL');
+    const once = validateAndConvert(make(), { $ref: '#/$defs/A', $defs: { A } }, iso);
+    assert.ok(once.value instanceof Date && once.value.toISOString() === iso);
+  });
+
   test('references to schemas added to Ajv', () => {
     const ajv = make();
     ajv.addSchema({ $id: 'https://example.com/money', properties: { at: { estype: 'date' } } });
