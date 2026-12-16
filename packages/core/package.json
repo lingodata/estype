@@ -1,6 +1,6 @@
 {
   "name": "@estype/core",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "ESType reference implementation: estype keyword validation, schema compilation, vocabulary meta-schema, definitions document, conversion to native values and reading ECSON or JSON with a schema",
   "keywords": [
     "estype",
