@@ -36,7 +36,7 @@ npm install @estype/core @ecson/core
 # or: bun add @estype/core @ecson/core
 ```
 
-[`@ecson/core`](https://github.com/lingodata/ecson) (`^0.2.0`) is a peer dependency, used by `@estype/core/convert` and `@estype/core/read`: the conversion recognizes `EcsonError` and `UnknownTag` by `instanceof` and takes the codec of the application, so both must come from the same copy. The main entry does not import it.
+[`@ecson/core`](https://github.com/lingodata/ecson) (`^0.3.0`) is a peer dependency, used by `@estype/core/convert` and `@estype/core/read`: the conversion recognizes `EcsonError` and `UnknownTag` by `instanceof` and takes the codec of the application, so both must come from the same copy. The main entry does not import it.
 
 The npm package contains only `dist/` (JS and `.d.ts`), this README and the license. To develop in this repository, tools that understand the `@estype/source` condition (for example `bun --conditions=@estype/source`, `node --conditions=@estype/source` or `customConditions` in `tsconfig.json`) read the TypeScript directly, without a build. The condition points to `src/`, which is not published, so it only works inside the monorepo.
 

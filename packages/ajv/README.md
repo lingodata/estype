@@ -10,7 +10,7 @@ Runtime-independent TypeScript, tested on Node 24 and Bun with Ajv 8.20. ESM onl
 npm install @estype/ajv ajv @ecson/core
 ```
 
-`ajv` (`^8.17.0`) is a peer dependency, and so is `@ecson/core` (`^0.2.0`), because of the conversion (`@estype/core/convert`). `@estype/core` comes along.
+`ajv` (`^8.17.0`) is a peer dependency, and so is `@ecson/core` (`^0.3.0`), because of the conversion (`@estype/core/convert`). `@estype/core` comes along.
 
 ## Usage
 

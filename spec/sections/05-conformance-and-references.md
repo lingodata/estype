@@ -36,7 +36,7 @@ text: >
 - [JSON Schema 2020-12: Core](https://json-schema.org/draft/2020-12/json-schema-core) and [Validation](https://json-schema.org/draft/2020-12/json-schema-validation)
 - [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339): date and time formats (`date-time`, `date`, `time`, `duration`)
 - [RFC 6901](https://www.rfc-editor.org/rfc/rfc6901): JSON Pointer
-- [ECSON](https://github.com/lingodata/ecson) `0.2.x`: tags, type sets, plain JSON form (ECSON section 5.3) and tag namespaces (ECSON section 6)
+- [ECSON](https://github.com/lingodata/ecson) `0.3.x`: tags, type sets, plain JSON form (ECSON section 5.3) and tag namespaces (ECSON section 6)
 - [Semantic Versioning 2.0.0](https://semver.org/)
 
 ## 5.3 Informative references

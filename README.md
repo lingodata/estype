@@ -18,7 +18,7 @@ import { parse } from '@estype/core/read';              // ECSON or plain JSON r
 import { estype } from '@estype/ajv';                   // Ajv 8 plugin
 ```
 
-Up to 0.1.x, conversion was the package `@estype/convert`, and reading with a schema was `@ecson/schema` in the ECSON repository; since 0.2.0 they are subpaths of `@estype/core`, and the former packages are deprecated on npm. The dependency between the repositories goes one way: ESType depends on ECSON (`@ecson/core` `^0.2.0`), never the opposite.
+Up to 0.1.x, conversion was the package `@estype/convert`, and reading with a schema was `@ecson/schema` in the ECSON repository; since 0.2.0 they are subpaths of `@estype/core`, and the former packages are deprecated on npm. The dependency between the repositories goes one way: ESType depends on ECSON (`@ecson/core` `^0.3.0`), never the opposite.
 
 Created on 2026-11-13, by the author's decision in the review of the CRUD Schema extension.
 
@@ -39,7 +39,7 @@ bun run conformance:read   # vectors of @estype/core/read (conformance/read/); c
 
 ### Development across repositories
 
-`@ecson/core` (and, in the tests and conformance runners, `@ecson/bson`) comes from npm, at `^0.2.0`. Until the packages are on npm, and to test changes across repositories, `bun install` does not resolve the packages of the other LingoData repositories. Use `bun run link-local` (`scripts/link-local.sh`): it installs the registry dependencies, links the packages of the other repositories by symbolic links from neighboring copies and builds them. ESType needs ECSON, by default at `../ecson`; the path can be changed with the `ECSON_DIR` variable (`ESTYPE_DIR` and `UNQUERY_DIR` apply to the other repositories). `package.json` and `bun.lock` do not change, and a later `bun install` undoes the links.
+`@ecson/core` (and, in the tests and conformance runners, `@ecson/bson`) comes from npm, at `^0.3.0`. Until the packages are on npm, and to test changes across repositories, `bun install` does not resolve the packages of the other LingoData repositories. Use `bun run link-local` (`scripts/link-local.sh`): it installs the registry dependencies, links the packages of the other repositories by symbolic links from neighboring copies and builds them. ESType needs ECSON, by default at `../ecson`; the path can be changed with the `ECSON_DIR` variable (`ESTYPE_DIR` and `UNQUERY_DIR` apply to the other repositories). `package.json` and `bun.lock` do not change, and a later `bun install` undoes the links.
 
 To develop in the repository, the packages have the custom condition `@estype/source`, which points to `src/` and only works inside this monorepo (`src/` does not go into the npm package).
 
